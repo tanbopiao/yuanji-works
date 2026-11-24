@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>豆包沙箱算力外移调度方案 V1 · 最优稳态零成本</title>
+<style>
+  :root{
+    --bg:#0a0a0f; --bg2:#12121a; --card:#16161f; --card2:#1c1c28;
+    --gold:#d4af37; --gold2:#f0d77b; --line:#2a2a3a;
+    --txt:#e8e6df; --dim:#9a97a8; --green:#4ade80; --red:#f87171; --blue:#60a5fa;
+    --mono:'JetBrains Mono','SF Mono',Consolas,monospace;
+  }
+  *{margin:0;padding:0;box-sizing:border-box}
+  body{background:var(--bg);color:var(--txt);font-family:-apple-system,'PingFang SC','Microsoft YaHei',sans-serif;line-height:1.6;padding:32px 20px 60px}
+  .wrap{max-width:1180px;margin:0 auto}
+  /* 头部 */
+  .hero{border:1px solid var(--line);border-radius:16px;padding:28px 30px;background:linear-gradient(160deg,#14141d 0%,#0c0c13 60%);position:relative;overflow:hidden}
+  .hero::before{content:"";position:absolute;top:0;left:0;right:0;height:3px;background:linear-gradient(90deg,var(--gold),transparent 70%)}
+  .tag{display:inline-block;font-size:12px;letter-spacing:2px;color:var(--gold);border:1px solid var(--gold);border-radius:20px;padding:3px 12px;margin-bottom:14px}
+  h1{font-size:26px;font-weight:700;letter-spacing:1px}
+  .sub{color:var(--dim);margin-top:8px;font-size:14px}
+  .verdict{margin-top:18px;padding:14px 18px;background:var(--card);border:1px solid var(--line);border-left:3px solid var(--gold);border-radius:10px;font-size:15px}
+  .verdict b{color:var(--gold2)}
+  /* 区块 */
+  section{margin-top:34px}
+  h2{font-size:19px;font-weight:700;display:flex;align-items:center;gap:10px;margin-bottom:16px}
+  h2 .no{color:var(--gold);font-family:var(--mono);font-size:15px}
+  h2::after{content:"";flex:1;height:1px;background:var(--line)}
+  .grid{display:grid;gap:16px}
+  .g3{grid-template-columns:repeat(3,1fr)}
+  .g2{grid-template-columns:repeat(2,1fr)}
+  @media(max-width:900px){.g3,.g2{grid-template-columns:1fr}}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:18px}
+  .card h3{font-size:15px;margin-bottom:10px;color:var(--gold2)}
+  .card p, .card li{font-size:13.5px;color:var(--txt)}
+  .card .dim{color:var(--dim)}
+  ul{padding-left:18px}
+  li{margin-bottom:6px}
+  /* 架构分层 */
+  .arch{display:grid;grid-template-columns:1fr 64px 1fr;gap:0;align-items:stretch}
+  @media(max-width:900px){.arch{grid-template-columns:1fr}}
+  .layer{border:1px solid var(--line);border-radius:12px;padding:16px;background:var(--card)}
+  .layer.hl{border-color:var(--gold);box-shadow:0 0 24px rgba(212,175,55,.08)}
+  .layer .lname{font-size:13px;font-weight:700;letter-spacing:1px;margin-bottom:12px;display:flex;align-items:center;gap:8px}
+  .dot{width:8px;height:8px;border-radius:50%;display:inline-block}
+  .node{background:var(--card2);border:1px solid var(--line);border-radius:8px;padding:10px 12px;margin-bottom:8px;font-size:13px}
+  .node b{display:block;font-size:13.5px;margin-bottom:2px}
+  .node .m{color:var(--dim);font-size:12px}
+  .arrowmid{display:flex;align-items:center;justify-content:center}
+  .arrowmid .v{writing-mode:vertical-rl;font-size:12px;letter-spacing:3px;color:var(--gold);border:1px dashed var(--gold);border-radius:20px;padding:10px 6px}
+  @media(max-width:900px){.arrowmid{height:52px}.arrowmid .v{writing-mode:horizontal-tb;padding:6px 14px}}
+  /* 状态机 */
+  .sm{display:flex;align-items:center;flex-wrap:wrap;gap:8px;justify-content:center}
+  .sm-node{border:1px solid var(--line);border-radius:10px;padding:10px 14px;background:var(--card);font-size:13px;text-align:center;min-width:96px}
+  .sm-node.ok{border-color:var(--green)}
+  .sm-node.fail{border-color:var(--red)}
+  .sm-node .en{font-family:var(--mono);font-size:11px;color:var(--dim);display:block}
+  .sm-arrow{color:var(--gold);font-size:16px;font-weight:700}
+  .sm-note{margin-top:14px;font-size:12.5px;color:var(--dim);text-align:center}
+  /* 表格 */
+  table{width:100%;border-collapse:collapse;font-size:13.5px}
+  th,td{padding:10px 12px;border:1px solid var(--line);text-align:left;vertical-align:top}
+  th{background:var(--card2);color:var(--gold2);font-weight:600;white-space:nowrap}
+  td.mono,th.mono{font-family:var(--mono);font-size:12.5px}
+  .ok{color:var(--green);font-weight:600}
+  .warn{color:var(--gold);font-weight:600}
+  .bad{color:var(--red);font-weight:600}
+  .cost-big{font-family:var(--mono);font-size:28px;color:var(--green);text-align:center;padding:6px 0}
+  .cost-note{text-align:center;color:var(--dim);font-size:13px}
+  /* 响应式表格 */
+  .tbl-scroll{overflow-x:auto}
+  footer{margin-top:40px;text-align:center;color:var(--dim);font-size:12px;letter-spacing:1px;border-top:1px solid var(--line);padding-top:16px}
+  .pill{display:inline-block;font-size:11.5px;padding:2px 10px;border-radius:20px;border:1px solid var(--line);margin:2px 4px 2px 0}
+  .pill.g{border-color:var(--green);color:var(--green)}
+  .pill.r{border-color:var(--red);color:var(--red)}
+  .pill.y{border-color:var(--gold);color:var(--gold2)}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <!-- 头部 -->
+  <div class="hero">
+    <span class="tag">ZONGYUAN-ROOT · 算力调度推演 V1</span>
+    <h1>豆包沙箱/云电脑算力外移 · 最优稳态零成本方案</h1>
+    <div class="sub">DID-BR-000002 ｜ Ω₀⊂⊙∞⊂Ω ｜ 火斗云智AIOS ｜ 2026-09-16</div>
+    <div class="verdict">
+      <b>核心结论：</b>采用 <b>Pull 模型 + 无状态 Worker 池</b>。云服务器降级为「状态登记中枢」——只跑轻量 API（9120）与静态托管，
+      所有重计算（提炼 / 打包 / 生成 / 可视化 / 巡检）由<b>豆包定时任务沙箱</b>与<b>云电脑</b>作为 Worker <u>主动拉取任务、执行、回写</u>，
+      产物一律外置 aka / 飞书云盘。服务器<b>零新增配置、零新增费用</b>，沙箱算力来自既有定时任务额度，边际成本 ≈ 0。
+    </div>
+  </div>
+
+  <!-- 1 现状与问题 -->
+  <section>
+    <h2><span class="no">01</span>现状约束（为什么必须外移）</h2>
+    <div class="grid g3">
+      <div class="card">
+        <h3>① 服务器资源稀缺</h3>
+        <ul>
+          <li>内存/CPU 承载有限，重计算易触顶</li>
+          <li>此前已出现内存优化、防宕机诉求</li>
+          <li>COS 桶已删除 → 上传类 API 502 死路</li>
+        </ul>
+      </div>
+      <div class="card">
+        <h3>② 部署通道受限</h3>
+        <ul>
+          <li>SSH 被 ~/.ssh/config 强制禁止</li>
+          <li>宝塔 8888/888 返回 403</li>
+          <li>FRP 无进程、上传 API 全 502</li>
+          <li>服务器只读能力保留：静态托管 + 9120</li>
+        </ul>
+      </div>
+      <div class="card">
+        <h3>③ 沙箱算力免费且充沛</h3>
+        <ul>
+          <li>10 个定时任务 = 每周期免费沙箱实例</li>
+          <li>沙箱内可跑 Python/生成/打包/网络请求</li>
+          <li>云电脑可作为按需补充 Worker</li>
+          <li>aka 上传 + 飞书云盘 = 免费产物外置通道</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- 2 目标架构 -->
+  <section>
+    <h2><span class="no">02</span>目标架构：三层解耦</h2>
+    <div class="arch">
+      <div class="layer hl">
+        <div class="lname"><span class="dot" style="background:var(--gold)"></span>算力供给层（免费 Worker 池）</div>
+        <div class="node"><b>豆包定时任务沙箱 ×10</b><span class="m">边界探索 / 中枢调度 / 商业化 / 资产归档 / API联动 / 进化 / SOP / 看板 / 守护 / 元法则</span></div>
+        <div class="node"><b>云电脑 / 手动沙箱</b><span class="m">按需补充，承担瞬时重载任务</span></div>
+        <div class="node"><b>无状态原则</b><span class="m">不落盘持久态，任务结果全部外置回写</span></div>
+      </div>
+      <div class="arrowmid"><div class="v">Pull · HTTP · 9120</div></div>
+      <div class="layer">
+        <div class="lname"><span class="dot" style="background:var(--blue)"></span>调度与产物通道</div>
+        <div class="node"><b>任务队列 API</b><span class="m">/api/task/acquire · /api/task/complete</span></div>
+        <div class="node"><b>真值上报</b><span class="m">/api/report/truth（主 www / 备 drama:9120）</span></div>
+        <div class="node"><b>产物外置</b><span class="m">aka 公网链接 + 飞书云盘归档（不占服务器存储）</span></div>
+      </div>
+      <div class="arrowmid"><div class="v">轻量回写</div></div>
+      <div class="layer">
+        <div class="lname"><span class="dot" style="background:var(--green)"></span>云服务器（轻载中枢）</div>
+        <div class="node"><b>9120 状态登记 API</b><span class="m">只存任务状态 / 真值 / 产物URL，无重计算</span></div>
+        <div class="node"><b>静态托管</b><span class="m">官网 / 看板 / 展示页（仅读文件）</span></div>
+        <div class="node"><b>不承载</b><span class="m">图像生成 / 大文件打包 / 密集计算</span></div>
+      </div>
+    </div>
+    <div style="margin-top:14px;text-align:right" class="dim" style="font-size:12px">示意架构 · 数据流方向：Worker → 通道 → 服务器（服务器不下发指令，杜绝反向依赖）</div>
+  </section>
+
+  <!-- 3 任务状态机 -->
+  <section>
+    <h2><span class="no">03</span>任务生命周期（Pull 模型状态机）</h2>
+    <div class="sm">
+      <div class="sm-node"><span class="en">QUEUED</span>任务入队</div>
+      <div class="sm-arrow">→</div>
+      <div class="sm-node"><span class="en">LEASED</span>Worker 领取<span class="en" style="color:var(--dim)">租约 15min</span></div>
+      <div class="sm-arrow">→</div>
+      <div class="sm-node ok"><span class="en">RUNNING</span>沙箱执行</div>
+      <div class="sm-arrow">→</div>
+      <div class="sm-node ok"><span class="en">DONE</span>回写产物URL + 真值</div>
+    </div>
+    <div class="sm" style="margin-top:10px">
+      <div class="sm-node fail"><span class="en">FAILED</span>失败/超时</div>
+      <div class="sm-arrow" style="color:var(--gold)">⟲ 退避重试 ×3</div>
+      <div class="sm-node"><span class="en">QUEUED</span>重新入队</div>
+      <div class="sm-arrow" style="color:var(--dim)">/</div>
+      <div class="sm-node fail"><span class="en">DEAD</span>最终熔断 + 告警</div>
+    </div>
+    <div class="sm-note">幂等键：task_id + worker_id ｜ 租约到期自动释放 ｜ 服务器仅做状态迁移，计算全部在 Worker 侧完成</div>
+  </section>
+
+  <!-- 4 稳态机制 -->
+  <section>
+    <h2><span class="no">04</span>稳态保障机制</h2>
+    <div class="tbl-scroll">
+    <table>
+      <tr><th>维度</th><th>机制</th><th>实现要点</th><th>失效保护</th></tr>
+      <tr><td class="mono">幂等</td><td>task_id 全局唯一</td><td>Worker 领取时带 task_id，重复执行仅更新同一条记录</td><td class="ok">并发领取不产生重复产物</td></tr>
+      <tr><td class="mono">租约</td><td>LEASE 15min</td><td>领取后进入租约期，超时未 complete 自动回队</td><td class="warn">沙箱崩溃不丢任务</td></tr>
+      <tr><td class="mono">限流</td><td>并发上限 N=3</td><td>acquire 接口校验 RUNNING 数，超限返回 429 退避</td><td class="ok">服务器负载恒定有界</td></tr>
+      <tr><td class="mono">退避</td><td>指数退避</td><td>失败重试间隔 1m→5m→15m，最多 3 次</td><td class="ok">避免风暴</td></tr>
+      <tr><td class="mono">熔断</td><td>DEAD 状态</td><td>3 次失败置 DEAD，写入风险真值 + 飞书通知</td><td class="ok">失败可见、可追溯</td></tr>
+      <tr><td class="mono">双通道</td><td>主备网关</td><td>www 波动自动切 drama:9120 备通道（已验证）</td><td class="ok">上报不因单点失败</td></tr>
+    </table>
+    </div>
+  </section>
+
+  <!-- 5 零成本核算 -->
+  <section>
+    <h2><span class="no">05</span>零成本核算</h2>
+    <div class="grid g2">
+      <div class="card">
+        <h3>成本项对照</h3>
+        <div class="tbl-scroll">
+        <table>
+          <tr><th>资源</th><th>方案前</th><th>方案后</th><th>新增成本</th></tr>
+          <tr><td>云服务器配置</td><td>承载重计算</td><td class="warn">仅轻量 API + 静态</td><td class="ok">¥0</td></tr>
+          <tr><td>沙箱算力</td><td>闲置（任务额内）</td><td class="ok">复用为 Worker 池</td><td class="ok">¥0</td></tr>
+          <tr><td>产物存储</td><td>服务器/COS(已删)</td><td class="ok">aka + 飞书云盘</td><td class="ok">¥0</td></tr>
+          <tr><td>带宽</td><td>服务器直出大文件</td><td class="ok">aka CDN 分发</td><td class="ok">¥0</td></tr>
+          <tr><td>新增订阅</td><td>—</td><td class="ok">无</td><td class="ok">¥0</td></tr>
+        </table>
+        </div>
+      </div>
+      <div class="card" style="display:flex;flex-direction:column;justify-content:center">
+        <h3>边际成本</h3>
+        <div class="cost-big">≈ ¥0 / 月</div>
+        <div class="cost-note">全部复用既有定时任务额度、既有免费通道；服务器不升配、不新增订阅</div>
+        <div style="margin-top:14px">
+          <span class="pill g">复用沙箱</span><span class="pill g">aka 上传</span><span class="pill g">飞书云盘</span>
+          <span class="pill y">9120 已有</span><span class="pill r">不碰 SSH</span><span class="pill r">不用 COS</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 6 落地路径 -->
+  <section>
+    <h2><span class="no">06</span>落地路径（三阶段，稳态推进）</h2>
+    <div class="grid g3">
+      <div class="card">
+        <h3>P0 · 通道就绪 <span style="font-size:12px;color:var(--dim)">（1~2天）</span></h3>
+        <ul>
+          <li>9120 增加 <span class="mono">task/acquire · task/complete</span> 两个轻量端点</li>
+          <li>定义 task 表：id/type/status/lease/result_url</li>
+          <li>幂等键 + 租约 + 限流逻辑落库</li>
+        </ul>
+      </div>
+      <div class="card">
+        <h3>P1 · Worker 接入 <span style="font-size:12px;color:var(--dim)">（2~4天）</span></h3>
+        <ul>
+          <li>选 2 个低频定时任务改造为 Worker（先验证）</li>
+          <li>Worker 模板：acquire → 执行 → 回写 URL + 真值</li>
+          <li>云电脑脚本化，作为手动/按需 Worker</li>
+        </ul>
+      </div>
+      <div class="card">
+        <h3>P2 · 全量迁移 <span style="font-size:12px;color:var(--dim)">（滚动）</span></h3>
+        <ul>
+          <li>重计算任务逐步迁入队列（按风险从小到大）</li>
+          <li>保留服务器只读静态托管 + 状态登记</li>
+          <li>每迁一项做一次承载观测，防抖推进</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <footer>Ω₀⊂⊙∞⊂Ω ｜ DID-BR-000002 ｜ 火斗云智AIOS ｜ 沙箱算力外移调度方案 V1（推演稿）</footer>
+</div>
+</body>
+</html>

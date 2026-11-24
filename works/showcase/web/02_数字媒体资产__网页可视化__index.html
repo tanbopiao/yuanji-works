@@ -1,0 +1,520 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>昆仑洞天 · 媒体资产全域画廊 v1.5</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>☯</text></svg>">
+<link rel="stylesheet" href="https://miaoda.feishu.cn/fonts/css2?family=Noto+Serif+SC:wght@400;600;700;900&family=Noto+Sans+SC:wght@300;400;500;700&display=swap">
+<style>
+:root{
+  --ink:#0b0e14; --ink2:#12161f; --ink3:#1a1f2c;
+  --gold:#c9a86a; --gold-bright:#e8c987; --gold-dim:#8a7345;
+  --cinnabar:#a83232; --jade:#6a8a7a; --paper:#e8e0d0;
+  --text:#d8d2c4; --muted:#8a8478;
+  --success:#4a8a5a; --danger:#a84a4a;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+body{background:var(--ink);color:var(--text);font-family:'Noto Serif SC',serif;line-height:1.6;min-height:100vh}
+.wrap{max-width:1280px;margin:0 auto;padding:40px 24px}
+
+/* HERO */
+.hero{text-align:center;padding:48px 0 36px;border-bottom:1px solid rgba(201,168,106,.2)}
+.hero .badge{display:inline-block;font-family:'Noto Sans SC',sans-serif;font-size:11px;letter-spacing:.4em;color:var(--gold-dim);border:1px solid rgba(201,168,106,.3);padding:6px 18px;border-radius:2px;margin-bottom:24px}
+.hero h1{font-size:clamp(32px,5vw,56px);font-weight:900;color:var(--paper);letter-spacing:.08em;margin-bottom:12px}
+.hero h1 .gold{color:var(--gold-bright)}
+.hero p{color:var(--muted);font-size:14px;max-width:640px;margin:0 auto}
+.hero .ver{display:inline-block;margin-top:12px;font-family:'Noto Sans SC',sans-serif;font-size:11px;color:var(--gold-dim);letter-spacing:.2em}
+
+/* TOOLBAR */
+.toolbar{display:flex;gap:12px;flex-wrap:wrap;justify-content:center;margin:24px 0}
+.btn{padding:10px 20px;background:var(--ink2);border:1px solid rgba(201,168,106,.3);color:var(--gold-bright);font-family:'Noto Serif SC',serif;font-size:13px;cursor:pointer;border-radius:3px;transition:all .2s;letter-spacing:.1em}
+.btn:hover{background:var(--ink3);border-color:var(--gold)}
+.btn.primary{background:linear-gradient(135deg,rgba(168,50,50,.2),rgba(201,168,106,.15));border-color:var(--gold)}
+.btn.primary:hover{background:linear-gradient(135deg,rgba(168,50,50,.3),rgba(201,168,106,.25))}
+
+/* STATS */
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:16px;margin:36px 0}
+.stat{background:var(--ink2);border:1px solid rgba(201,168,106,.15);padding:20px 16px;text-align:center;border-radius:4px}
+.stat .num{font-size:32px;font-weight:900;color:var(--gold-bright);font-family:'Noto Sans SC',sans-serif}
+.stat .lbl{font-size:12px;color:var(--muted);margin-top:4px;letter-spacing:.1em}
+
+/* META RULE PANEL */
+.rule-panel{background:var(--ink2);border:1px solid rgba(201,168,106,.2);border-radius:6px;margin:24px 0;overflow:hidden}
+.rule-header{display:flex;justify-content:space-between;align-items:center;padding:16px 20px;cursor:pointer;background:var(--ink3)}
+.rule-header .title{font-size:14px;color:var(--gold-bright);font-weight:600}
+.rule-header .toggle{color:var(--muted);font-size:12px;transition:transform .2s}
+.rule-header.open .toggle{transform:rotate(180deg)}
+.rule-body{padding:20px;display:none;border-top:1px solid rgba(201,168,106,.15)}
+.rule-body.show{display:block}
+.rule-body .rule-id{font-family:'Noto Sans SC',monospace;font-size:11px;color:var(--gold);margin-bottom:12px}
+.rule-body .rule-axiom{font-size:13px;color:var(--text);margin-bottom:16px;line-height:1.7}
+.rule-body ul{list-style:none;padding:0}
+.rule-body ul li{font-size:12px;color:var(--muted);padding:6px 0;padding-left:20px;position:relative;line-height:1.6}
+.rule-body ul li:before{content:"▸";position:absolute;left:0;color:var(--gold-dim)}
+.rule-body .lock-status{display:inline-block;margin-top:12px;padding:4px 12px;background:rgba(74,138,90,.15);border:1px solid var(--success);border-radius:2px;font-size:11px;color:var(--success);font-family:'Noto Sans SC',sans-serif}
+
+/* TABS */
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin:28px 0 20px;border-bottom:1px solid rgba(201,168,106,.2);padding-bottom:0}
+.tab{padding:10px 20px;background:none;border:none;color:var(--muted);font-family:'Noto Serif SC',serif;font-size:14px;cursor:pointer;border-bottom:2px solid transparent;transition:all .2s}
+.tab:hover{color:var(--paper)}
+.tab.active{color:var(--gold-bright);border-bottom-color:var(--gold)}
+
+/* GRID */
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:16px}
+.card{background:var(--ink2);border:1px solid rgba(201,168,106,.12);border-radius:4px;overflow:hidden;cursor:pointer;transition:transform .2s,border-color .2s}
+.card:hover{transform:translateY(-3px);border-color:rgba(201,168,106,.5)}
+.card .thumb{width:100%;aspect-ratio:9/16;background:var(--ink3);object-fit:cover;display:block}
+.card .thumb.video{aspect-ratio:9/16;display:flex;align-items:center;justify-content:center;background:linear-gradient(135deg,#1a1f2c,#2a1a2c)}
+.card .thumb.video .play{font-size:48px;color:var(--gold);opacity:.8}
+.card .thumb.character{aspect-ratio:3/4;display:flex;align-items:center;justify-content:center;background:linear-gradient(135deg,#2c1a1a,#1a1f2c)}
+.card .thumb.character .icon{font-size:48px;color:var(--cinnabar);opacity:.8}
+.card .meta{padding:12px 14px}
+.card .id{font-size:11px;color:var(--gold-dim);font-family:'Noto Sans SC',sans-serif;letter-spacing:.1em}
+.card .title{font-size:13px;color:var(--paper);margin-top:4px;line-height:1.4}
+.card .series{font-size:11px;color:var(--muted);margin-top:6px}
+.card .quota{display:inline-block;margin-top:4px;padding:1px 6px;background:rgba(74,138,90,.15);border-radius:2px;font-size:10px;color:var(--success);font-family:'Noto Sans SC',sans-serif}
+
+/* TOAST */
+.toast{position:fixed;top:24px;right:24px;padding:14px 20px;border-radius:4px;font-size:13px;z-index:200;transform:translateX(400px);transition:transform .3s;max-width:320px}
+.toast.show{transform:translateX(0)}
+.toast.success{background:var(--ink2);border:1px solid var(--success);color:var(--success)}
+.toast.error{background:var(--ink2);border:1px solid var(--danger);color:var(--danger)}
+.toast.info{background:var(--ink2);border:1px solid var(--gold);color:var(--gold-bright)}
+
+/* LIGHTBOX */
+.lb{position:fixed;inset:0;background:rgba(5,6,10,.95);display:none;align-items:center;justify-content:center;z-index:100;padding:24px;cursor:zoom-out}
+.lb.show{display:flex}
+.lb .inner{max-width:min(90vw,560px);max-height:90vh}
+.lb img{max-width:100%;max-height:80vh;display:block;border:1px solid rgba(201,168,106,.3)}
+.lb .info{background:var(--ink2);padding:16px 20px;border-top:1px solid rgba(201,168,106,.2)}
+.lb .info .usl{font-family:'Noto Sans SC',monospace;font-size:11px;color:var(--gold);word-break:break-all}
+.lb .info .t{color:var(--paper);font-size:16px;margin-top:6px}
+.lb .close{position:absolute;top:20px;right:28px;color:var(--muted);font-size:32px;cursor:pointer;font-family:sans-serif}
+
+footer{text-align:center;padding:40px 0;color:var(--muted);font-size:12px;border-top:1px solid rgba(201,168,106,.15);margin-top:48px}
+footer .anchor{color:var(--gold-dim);letter-spacing:.2em}
+footer .ver{margin-top:8px;font-family:'Noto Sans SC',monospace;font-size:11px;color:var(--gold-dim)}
+
+@media(max-width:640px){
+  .wrap{padding:24px 16px}
+  .grid{grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+  .card .meta{padding:10px}
+  .card .title{font-size:12px}
+  .toolbar{flex-direction:column;align-items:stretch}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="hero">
+    <div class="badge">Ω₀ ⊂ ⊙∞ ⊂ Ω</div>
+    <h1>昆仑洞天 · <span class="gold">媒体资产全域画廊</span></h1>
+    <p>ZONGYUAN-ROOT 自治内核锁档资产 · DID-BR-000002 · 全部图片/视频 USL 索引可追溯 · 哈希校验通过</p>
+    <div class="ver">v1.5 · CSV导入已启用</div>
+  </div>
+
+  <div class="toolbar">
+    <button class="btn primary" onclick="document.getElementById('csv-input').click()">导入台账CSV</button>
+    <input type="file" id="csv-input" accept=".csv" style="display:none" onchange="handleCSVImport(this)">
+    <button class="btn" onclick="exportCSV()">导出当前台账CSV</button>
+  </div>
+
+  <!-- 元规则面板 -->
+  <div class="rule-panel" id="rule-panel">
+    <div class="rule-header" onclick="toggleRulePanel()">
+      <span class="title">系统元规则 · 媒体资产生成后自动采集URL</span>
+      <span class="toggle">▼</span>
+    </div>
+    <div class="rule-body" id="rule-body">
+      <div class="rule-id">MR-MEDIA-URL-AUTO-COLLECT-001</div>
+      <div class="rule-axiom">
+        所有图片、视频资产生成任务完成之后，必须自动采集公网访问URL，录入全域媒体资产台账，关联对应USL标识，完成元数据归档，作为流水线强制闭环环节。
+      </div>
+      <ul>
+        <li>触发时机：生成任务完成、返回可用资源链接后立即执行</li>
+        <li>采集内容：资源URL、类型、资产ID、标题、系列、时间戳、模型、额度类型</li>
+        <li>额度校验：仅允许免费额度资产入库，付费额度产出资产禁止入库</li>
+        <li>入库动作：写入总台账，追加URL清单，更新HTML预览页卡片</li>
+        <li>完整性校验：URL连通性探测，异常标记不锁档</li>
+        <li>锁档上报：采集校验通过后全域锁档，同步云端中枢</li>
+      </ul>
+      <div class="lock-status">locked · 已生效</div>
+    </div>
+  </div>
+
+  <div class="stats" id="stats"></div>
+
+  <!-- 商业服务板块 -->
+  <div style="background:var(--ink2);border:1px solid rgba(201,168,106,.2);border-radius:6px;margin:32px 0;padding:28px 24px;">
+    <div style="text-align:center;margin-bottom:24px;">
+      <div style="font-size:11px;letter-spacing:.4em;color:var(--gold-dim);margin-bottom:8px;">COMMERCIAL SERVICES</div>
+      <h2 style="font-size:24px;color:var(--gold-bright);font-weight:700;letter-spacing:.08em;">昆仑洞天 · 商业服务报价</h2>
+      <p style="color:var(--muted);font-size:13px;margin-top:8px;">AIGC短剧工业化 · 数字资产授权 · IP世界观定制</p>
+    </div>
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:16px;">
+      <div style="background:var(--ink3);border:1px solid rgba(201,168,106,.15);border-radius:4px;padding:20px;">
+        <div style="color:var(--cinnabar);font-size:13px;font-weight:600;margin-bottom:8px;">▎AIGC短剧流水线搭建</div>
+        <div style="color:var(--muted);font-size:12px;line-height:1.6;margin-bottom:12px;">分镜SOP · 提示词规范 · 资产台账 · 可视化看板 · 自动归档机制</div>
+        <div style="color:var(--gold-bright);font-size:18px;font-weight:700;">¥12,000 ~ 35,000 <span style="font-size:11px;color:var(--muted);font-weight:400;">/套</span></div>
+      </div>
+      <div style="background:var(--ink3);border:1px solid rgba(201,168,106,.15);border-radius:4px;padding:20px;">
+        <div style="color:var(--gold);font-size:13px;font-weight:600;margin-bottom:8px;">▎数字素材包授权</div>
+        <div style="color:var(--muted);font-size:12px;line-height:1.6;margin-bottom:12px;">国风神女/神兽关键帧 · 商用授权 · 非独占/独占可选</div>
+        <div style="color:var(--gold-bright);font-size:18px;font-weight:700;">¥299 ~ 1,299 <span style="font-size:11px;color:var(--muted);font-weight:400;">/包</span></div>
+      </div>
+      <div style="background:var(--ink3);border:1px solid rgba(201,168,106,.15);border-radius:4px;padding:20px;">
+        <div style="color:var(--jade);font-size:13px;font-weight:600;margin-bottom:8px;">▎数字资产管理系统</div>
+        <div style="color:var(--muted);font-size:12px;line-height:1.6;margin-bottom:12px;">资产索引看板 · CSV导入导出 · 元数据自动归档 · 真值上报接口</div>
+        <div style="color:var(--gold-bright);font-size:18px;font-weight:700;">¥8,000 ~ 20,000 <span style="font-size:11px;color:var(--muted);font-weight:400;">/套</span></div>
+      </div>
+      <div style="background:var(--ink3);border:1px solid rgba(201,168,106,.15);border-radius:4px;padding:20px;">
+        <div style="color:var(--cinnabar);font-size:13px;font-weight:600;margin-bottom:8px;">▎国风IP世界观定制</div>
+        <div style="color:var(--muted);font-size:12px;line-height:1.6;margin-bottom:12px;">角色设定 · 神职体系 · 故事大纲 · 系列分镜框架</div>
+        <div style="color:var(--gold-bright);font-size:18px;font-weight:700;">¥5,000 ~ 18,000 <span style="font-size:11px;color:var(--muted);font-weight:400;">/案</span></div>
+      </div>
+      <div style="background:var(--ink3);border:1px solid rgba(201,168,106,.15);border-radius:4px;padding:20px;">
+        <div style="color:var(--gold);font-size:13px;font-weight:600;margin-bottom:8px;">▎AI安全&成本内控咨询</div>
+        <div style="color:var(--muted);font-size:12px;line-height:1.6;margin-bottom:12px;">元法则体系 · 权限风控 · 付费额度隔离 · 风险台账搭建</div>
+        <div style="color:var(--gold-bright);font-size:18px;font-weight:700;">¥3,000 ~ 10,000 <span style="font-size:11px;color:var(--muted);font-weight:400;">/次</span></div>
+      </div>
+      <div style="background:var(--ink3);border:1px solid rgba(201,168,106,.15);border-radius:4px;padding:20px;">
+        <div style="color:var(--jade);font-size:13px;font-weight:600;margin-bottom:8px;">▎定制CG关键帧接单</div>
+        <div style="color:var(--muted);font-size:12px;line-height:1.6;margin-bottom:12px;">9:16竖屏国风CG · 全套prompt与元数据交付</div>
+        <div style="color:var(--gold-bright);font-size:18px;font-weight:700;">¥150 ~ 600 <span style="font-size:11px;color:var(--muted);font-weight:400;">/张</span></div>
+      </div>
+    </div>
+    <div style="text-align:center;margin-top:20px;padding-top:16px;border-top:1px solid rgba(201,168,106,.1);">
+      <span style="color:var(--muted);font-size:12px;">合作咨询 · DID-BR-000002 · 全部资产免费算力产出 · 商用授权可追溯</span>
+    </div>
+  </div>
+
+  <div class="tabs" id="tabs"></div>
+  <div class="grid" id="grid"></div>
+
+  <footer>
+    <div class="anchor">ZONGYUAN-ROOT · FROZEN · LOCK-MEDIA-20260918</div>
+    <div style="margin-top:8px">本地持久化 · 飞书作品库 · 云端中枢真值 三端同步</div>
+    <div class="ver">v1.5 · MR-MEDIA-URL-AUTO-COLLECT-001</div>
+  </footer>
+</div>
+
+<div class="lb" id="lb" onclick="this.classList.remove('show')">
+  <div class="close">×</div>
+  <div class="inner">
+    <img id="lb-img" src="" alt="">
+    <div class="info">
+      <div class="usl" id="lb-usl"></div>
+      <div class="t" id="lb-title"></div>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+// ===== 基础资产数据 =====
+const BASE_DATA = [
+  // ===== 神鸟圣火史诗系列（28张） =====
+  {id:"KF001",series:"神鸟圣火",title:"首帧·衔圣火冲击青铜能量桩",img:"https://aka.doubaocdn.com/s/Ung0dkLnpc",usl:"usl://zongyuan-root/media/image/KF001",quota:"free"},
+  {id:"KF002",series:"神鸟圣火",title:"圣火核心推进",img:"https://aka.doubaocdn.com/s/nqmwTGrE7f",usl:"usl://zongyuan-root/media/image/KF002",quota:"free"},
+  {id:"KF003",series:"神鸟圣火",title:"逼近能量桩",img:"https://aka.doubaocdn.com/s/tr4nagT7sd",usl:"usl://zongyuan-root/media/image/KF003",quota:"free"},
+  {id:"KF004",series:"神鸟圣火",title:"首帧高潮",img:"https://aka.doubaocdn.com/s/vp24o72pUw",usl:"usl://zongyuan-root/media/image/KF004",quota:"free"},
+  {id:"KF005",series:"神鸟圣火",title:"批次2·逼近",img:"https://aka.doubaocdn.com/s/BMWpskUztl",usl:"usl://zongyuan-root/media/image/KF005",quota:"free"},
+  {id:"KF006",series:"神鸟圣火",title:"圣火核心绽放",img:"https://aka.doubaocdn.com/s/lDDsrVIiEi",usl:"usl://zongyuan-root/media/image/KF006",quota:"free"},
+  {id:"KF007",series:"神鸟圣火",title:"青铜能量桩觉醒",img:"https://aka.doubaocdn.com/s/oTAFaZCQCB",usl:"usl://zongyuan-root/media/image/KF007",quota:"free"},
+  {id:"KF008",series:"神鸟圣火",title:"正面碰撞",img:"https://aka.doubaocdn.com/s/MavIJbL0cb",usl:"usl://zongyuan-root/media/image/KF008",quota:"free"},
+  {id:"KF009",series:"神鸟圣火",title:"冲击波扩张",img:"https://aka.doubaocdn.com/s/VMVXVmdoTp",usl:"usl://zongyuan-root/media/image/KF009",quota:"free"},
+  {id:"KF010",series:"神鸟圣火",title:"封神定格",img:"https://aka.doubaocdn.com/s/bHAhlGOxFd",usl:"usl://zongyuan-root/media/image/KF010",quota:"free"},
+  {id:"KF011",series:"神鸟圣火",title:"封神余威",img:"https://aka.doubaocdn.com/s/CvpZ6BIXOm",usl:"usl://zongyuan-root/media/image/KF011",quota:"free"},
+  {id:"KF012",series:"神鸟圣火",title:"星图显现",img:"https://aka.doubaocdn.com/s/2tG6Ywglsz",usl:"usl://zongyuan-root/media/image/KF012",quota:"free"},
+  {id:"KF013",series:"神鸟圣火",title:"阵法质变",img:"https://aka.doubaocdn.com/s/tB8Phi0Pkx",usl:"usl://zongyuan-root/media/image/KF013",quota:"free"},
+  {id:"KF014",series:"神鸟圣火",title:"能量桩升天",img:"https://aka.doubaocdn.com/s/LeLFJYFD7m",usl:"usl://zongyuan-root/media/image/KF014",quota:"free"},
+  {id:"KF015",series:"神鸟圣火",title:"天空秩序",img:"https://aka.doubaocdn.com/s/ECwSQNl367",usl:"usl://zongyuan-root/media/image/KF015",quota:"free"},
+  {id:"KF016",series:"神鸟圣火",title:"宇宙守护者",img:"https://aka.doubaocdn.com/s/hq3uFWZoiH",usl:"usl://zongyuan-root/media/image/KF016",quota:"free"},
+  {id:"KF017",series:"神鸟圣火",title:"多元试炼开启",img:"https://aka.doubaocdn.com/s/VrUGExvtxL",usl:"usl://zongyuan-root/media/image/KF017",quota:"free"},
+  {id:"KF018",series:"神鸟圣火",title:"穿越空间断层",img:"https://aka.doubaocdn.com/s/QQKUpm2o8a",usl:"usl://zongyuan-root/media/image/KF018",quota:"free"},
+  {id:"KF019",series:"神鸟圣火",title:"远古试炼领域",img:"https://aka.doubaocdn.com/s/Z388ch0eUa",usl:"usl://zongyuan-root/media/image/KF019",quota:"free"},
+  {id:"KF020",series:"神鸟圣火",title:"守护者对决",img:"https://aka.doubaocdn.com/s/V4d84yqyGS",usl:"usl://zongyuan-root/media/image/KF020",quota:"free"},
+  {id:"KF021",series:"神鸟圣火",title:"神核进化",img:"https://aka.doubaocdn.com/s/L2NUspLnBG",usl:"usl://zongyuan-root/media/image/KF021",quota:"free"},
+  {id:"KF022",series:"神鸟圣火",title:"新宇宙秩序",img:"https://aka.doubaocdn.com/s/Jlv9WOlS1f",usl:"usl://zongyuan-root/media/image/KF022",quota:"free"},
+  {id:"KF023",series:"神鸟圣火·黑化",title:"法则侵蚀",img:"https://aka.doubaocdn.com/s/vz2nNzzcDh",usl:"usl://zongyuan-root/media/image/KF023",quota:"free"},
+  {id:"KF024",series:"神鸟圣火·黑化",title:"神鸟堕天",img:"https://aka.doubaocdn.com/s/guk6P0ueXh",usl:"usl://zongyuan-root/media/image/KF024",quota:"free"},
+  {id:"KF025",series:"神鸟圣火·黑化",title:"深渊腐蚀",img:"https://aka.doubaocdn.com/s/dQ6mOie0GB",usl:"usl://zongyuan-root/media/image/KF025",quota:"free"},
+  {id:"KF026",series:"神鸟圣火·黑化",title:"暗影对决",img:"https://aka.doubaocdn.com/s/dkJiVZxE7l",usl:"usl://zongyuan-root/media/image/KF026",quota:"free"},
+  {id:"KF027",series:"神鸟圣火·黑化",title:"堕天化神",img:"https://aka.doubaocdn.com/s/tbz0CgAAr7",usl:"usl://zongyuan-root/media/image/KF027",quota:"free"},
+  {id:"KF028",series:"神鸟圣火·黑化",title:"虚空秩序终局",img:"https://aka.doubaocdn.com/s/T8FMROBhai",usl:"usl://zongyuan-root/media/image/KF028",quota:"free"},
+
+  // ===== 东方神话·湖景（4张） =====
+  {id:"KF035",series:"东方神话·湖景",title:"黎明湖畔·素衣舞者触水",img:"https://aka.doubaocdn.com/s/Vy7gyVNna4",usl:"usl://zongyuan-root/media/image/KF035",quota:"free"},
+  {id:"KF036",series:"东方神话·湖景",title:"金线水纹回荡",img:"https://aka.doubaocdn.com/s/JzZE5MQ8is",usl:"usl://zongyuan-root/media/image/KF036",quota:"free"},
+  {id:"KF037",series:"东方神话·湖景",title:"人与自然精神共生",img:"https://aka.doubaocdn.com/s/rCpz7cu6Mb",usl:"usl://zongyuan-root/media/image/KF037",quota:"free"},
+  {id:"KF038",series:"东方神话·湖景",title:"中原原野静湖",img:"https://aka.doubaocdn.com/s/geNFWFgEjK",usl:"usl://zongyuan-root/media/image/KF038",quota:"free"},
+
+  // ===== 玄鸟圣火·风暴暮色（6张） =====
+  {id:"KF057",series:"玄鸟圣火",title:"风暴云间发现圣火球",img:"https://aka.doubaocdn.com/s/WBqp5loUmu",usl:"usl://zongyuan-root/media/image/KF057-darkbird-spot-fireball",quota:"free"},
+  {id:"KF058",series:"玄鸟圣火",title:"高空俯冲蓄力",img:"https://aka.doubaocdn.com/s/BQNcvCQdvb",usl:"usl://zongyuan-root/media/image/KF058-darkbird-dive",quota:"free"},
+  {id:"KF059",series:"玄鸟圣火",title:"鸟喙触碰圣火球",img:"https://aka.doubaocdn.com/s/iR1gXjZpEw",usl:"usl://zongyuan-root/media/image/KF059-darkbird-touch-flame",quota:"free"},
+  {id:"KF060",series:"玄鸟圣火",title:"圣火点燃爆发冲击波",img:"https://aka.doubaocdn.com/s/dBjQgPL1B5",usl:"usl://zongyuan-root/media/image/KF060-darkbird-fire-explode",quota:"free"},
+  {id:"KF061",series:"玄鸟圣火",title:"穿火贯穿光球",img:"https://aka.doubaocdn.com/s/I51XHLri7N",usl:"usl://zongyuan-root/media/image/KF061-darkbird-pierce-fire",quota:"free"},
+  {id:"KF062",series:"玄鸟圣火",title:"圣火显圣悬停定格",img:"https://aka.doubaocdn.com/s/h8J5dXaFma",usl:"usl://zongyuan-root/media/image/KF062-darkbird-holy-fix",quota:"free"},
+
+  // ===== 红裙玄女×玄鸟圣火联动（6张） =====
+  {id:"KF063",series:"玄女×玄鸟联动",title:"红裙玄女降临，玄鸟盘旋圣火球",img:"https://aka.doubaocdn.com/s/UAVrD6Uds8",usl:"usl://zongyuan-root/media/image/KF063",quota:"free"},
+  {id:"KF064",series:"玄女×玄鸟联动",title:"玄女展开天书，神阵调动玄鸟圣火",img:"https://aka.doubaocdn.com/s/Mt0fbOCssQ",usl:"usl://zongyuan-root/media/image/KF064",quota:"free"},
+  {id:"KF065",series:"玄女×玄鸟联动",title:"玄女召神，玄鸟引火聚能",img:"https://aka.doubaocdn.com/s/BKfxeajv8W",usl:"usl://zongyuan-root/media/image/KF065",quota:"free"},
+  {id:"KF066",series:"玄女×玄鸟联动",title:"玄女、玄鸟、圣火球三重共鸣",img:"https://aka.doubaocdn.com/s/EHF7XUmpca",usl:"usl://zongyuan-root/media/image/KF066",quota:"free"},
+  {id:"KF067",series:"玄女×玄鸟联动",title:"玄女借圣火破阵，玄鸟穿火出击",img:"https://aka.doubaocdn.com/s/sP5zMN5waS",usl:"usl://zongyuan-root/media/image/KF067",quota:"free"},
+  {id:"KF068",series:"玄女×玄鸟联动",title:"圣典完成，玄女端坐，玄鸟护法",img:"https://aka.doubaocdn.com/s/zMmzxB61go",usl:"usl://zongyuan-root/media/image/KF068",quota:"free"},
+
+  // ===== 圣典闭环篇（6张） =====
+  {id:"KF069",series:"圣典闭环篇",title:"红裙玄女登九天神台",img:"https://aka.doubaocdn.com/s/aJ6NU5fGkU",usl:"usl://zongyuan-root/media/image/KF069",quota:"free"},
+  {id:"KF070",series:"圣典闭环篇",title:"玄鸟衔火入阵眼",img:"https://aka.doubaocdn.com/s/YlBngJEJL6",usl:"usl://zongyuan-root/media/image/KF070",quota:"free"},
+  {id:"KF071",series:"圣典闭环篇",title:"天书展开，神光贯天",img:"https://aka.doubaocdn.com/s/0fcYC2ejiS",usl:"usl://zongyuan-root/media/image/KF071",quota:"free"},
+  {id:"KF072",series:"圣典闭环篇",title:"玄女授箓，玄鸟护法",img:"https://aka.doubaocdn.com/s/pVCn2AlO6g",usl:"usl://zongyuan-root/media/image/KF072",quota:"free"},
+  {id:"KF073",series:"圣典闭环篇",title:"圣火神阵完成闭环",img:"https://aka.doubaocdn.com/s/29SRJGQV9N",usl:"usl://zongyuan-root/media/image/KF073",quota:"free"},
+  {id:"KF074",series:"圣典闭环篇",title:"永恒守护形态定格",img:"https://aka.doubaocdn.com/s/NhT6R2OQxl",usl:"usl://zongyuan-root/media/image/KF074",quota:"free"},
+
+  // ===== 角色资产 =====
+  {id:"C012",type:"character",series:"九天玄女神话体系",title:"红裙九天玄女",usl:"usl://zongyuan-root/character/C012-red-dress-jiutian-xuannv",quota:"free"},
+
+  // ===== 视频资产 =====
+  {id:"V01",type:"video",series:"神鸟圣火·视频",title:"神鸟冲击青铜能量桩（15s）",usl:"usl://zongyuan-root/media/video/V01",quota:"free"},
+  {id:"V02",type:"video",series:"神鸟圣火·视频",title:"封神余威·神域结界（15s）",usl:"usl://zongyuan-root/media/video/V02",quota:"free"},
+  {id:"V03",type:"video",series:"神鸟圣火·视频",title:"跨世界试炼·神格进化（15s）",usl:"usl://zongyuan-root/media/video/V03",quota:"free"},
+  {id:"V04",type:"video",series:"神鸟圣火·视频",title:"堕天黑化·虚空秩序（15s）",usl:"usl://zongyuan-root/media/video/V04",quota:"free"},
+  {id:"V05",type:"video",series:"玄鸟圣火·视频",title:"玄鸟圣火·15s竖屏史诗短片",usl:"usl://zongyuan-root/media/video/V05-darkbird-sacred-flame",quota:"free"},
+  {id:"V06",type:"video",series:"圣典闭环篇·视频",title:"红裙玄女×玄鸟圣火·圣典闭环篇（15s）",usl:"usl://zongyuan-root/media/video/V06",quota:"free"},
+
+  // ===== 紫微绛霄神女系列（5帧） =====
+  {id:"KL-001-F01",series:"紫微绛霄神女",title:"建立帝星神职·端坐云阙宝台",img:"https://aka.doubaocdn.com/s/qmfccC4qs5",usl:"usl://kunlun/media/kl-001-f01",quota:"free"},
+  {id:"KL-001-F02",series:"紫微绛霄神女",title:"紫微印觉醒·召出紫霄圭",img:"https://aka.doubaocdn.com/s/7YrVCPl54E",usl:"usl://kunlun/media/kl-001-f02",quota:"free"},
+  {id:"KL-001-F03",series:"紫微绛霄神女",title:"雷法爆发·高举紫霄圭星盘展开",img:"https://aka.doubaocdn.com/s/n4SlghgpZ5",usl:"usl://kunlun/media/kl-001-f03",quota:"free"},
+  {id:"KL-001-F04",series:"紫微绛霄神女",title:"神性统治感·帝星雷环交叠",img:"https://aka.doubaocdn.com/s/qSjxWbNeWL",usl:"usl://kunlun/media/kl-001-f04",quota:"free"},
+  {id:"KL-001-F05",series:"紫微绛霄神女",title:"终态定格·持圭端坐星盘稳定",img:"https://aka.doubaocdn.com/s/xZASq5BHDo",usl:"usl://kunlun/media/kl-001-f05",quota:"free"},
+
+  // ===== 太阴灵姒·月渊元君系列（5帧） =====
+  {id:"KL-002-F01",series:"太阴灵姒·月渊元君",title:"建立月神基调·静立冰玉瑶台",img:"https://aka.doubaocdn.com/s/13u7gyLvGr",usl:"usl://kunlun/media/kl-002-f01",quota:"free"},
+  {id:"KL-002-F02",series:"太阴灵姒·月渊元君",title:"召出太阴玄鉴·月神古镜浮现",img:"https://aka.doubaocdn.com/s/hLrMpFA0iD",usl:"usl://kunlun/media/kl-002-f02",quota:"free"},
+  {id:"KL-002-F03",series:"太阴灵姒·月渊元君",title:"月灵锁链激活·水纹月光点亮",img:"https://aka.doubaocdn.com/s/W7zd2YGVPG",usl:"usl://kunlun/media/kl-002-f03",quota:"free"},
+  {id:"KL-002-F04",series:"太阴灵姒·月渊元君",title:"月华结界全开·碎月星屑环绕",img:"https://aka.doubaocdn.com/s/70TOG6JZaV",usl:"usl://kunlun/media/kl-002-f04",quota:"free"},
+  {id:"KL-002-F05",series:"太阴灵姒·月渊元君",title:"终态定格·持镜静立月华收敛",img:"https://aka.doubaocdn.com/s/TnIbsq2KtE",usl:"usl://kunlun/media/kl-002-f05",quota:"free"},
+
+  // ===== 青霄瑶雯·云华元君系列（5帧） =====
+  {id:"KL-003-F01",series:"青霄瑶雯·云华元君",title:"建立云华神职·立于九霄云台",img:"https://aka.doubaocdn.com/s/eyx52XrmOS",usl:"usl://kunlun/media/kl-003-f01",quota:"free"},
+  {id:"KL-003-F02",series:"青霄瑶雯·云华元君",title:"召出青霄云磬·玉质云纹浮现",img:"https://aka.doubaocdn.com/s/SW3U2thRwQ",usl:"usl://kunlun/media/kl-003-f02",quota:"free"},
+  {id:"KL-003-F03",series:"青霄瑶雯·云华元君",title:"云华法阵觉醒·九青云幡展开",img:"https://aka.doubaocdn.com/s/643LdsL09q",usl:"usl://kunlun/media/kl-003-f03",quota:"free"},
+  {id:"KL-003-F04",series:"青霄瑶雯·云华元君",title:"祥瑞神力全开·白鹤环绕法阵",img:"https://aka.doubaocdn.com/s/oGpxhXgNEV",usl:"usl://kunlun/media/kl-003-f04",quota:"free"},
+  {id:"KL-003-F05",series:"青霄瑶雯·云华元君",title:"终态定格·持磬静立法阵收束",img:"https://aka.doubaocdn.com/s/pr4T8i33Md",usl:"usl://kunlun/media/kl-003-f05",quota:"free"},
+
+  // ===== 玄鸟降临系列（2帧） =====
+  {id:"KL-004-F01",series:"玄鸟降临",title:"第一帧·前翼触琉璃檐角",img:"https://aka.doubaocdn.com/s/Sv1TrOy4JU",usl:"usl://kunlun/media/kl-004-f01",quota:"free"},
+  {id:"KL-004-F02",series:"玄鸟降临",title:"第二帧·展翅掠过神殿上空",img:"https://aka.doubaocdn.com/s/ykFiPNE4oV",usl:"usl://kunlun/media/kl-004-f02",quota:"free"},
+];
+
+// ===== 运行时状态 =====
+let DATA = [...BASE_DATA];
+let activeSeries = "全部";
+
+// ===== 初始化 =====
+function init(){
+  renderStats();
+  renderTabs();
+  renderGrid();
+}
+
+// ===== 统计 =====
+function renderStats(){
+  const totalImg = DATA.filter(d=>d.type!=='video'&&d.type!=='character').length;
+  const totalVid = DATA.filter(d=>d.type==='video').length;
+  const totalChar = DATA.filter(d=>d.type==='character').length;
+  const seriesCount = new Set(DATA.map(d=>d.series)).size;
+  document.getElementById('stats').innerHTML = [
+    {n:DATA.length,l:"总资产"},
+    {n:totalImg,l:"图片资产"},
+    {n:totalVid,l:"视频资产"},
+    {n:totalChar,l:"角色资产"},
+    {n:seriesCount,l:"系列数"}
+  ].map(s=>`<div class="stat"><div class="num">${s.n}</div><div class="lbl">${s.l}</div></div>`).join('');
+}
+
+// ===== 标签 =====
+function renderTabs(){
+  const series = ["全部",...new Set(DATA.map(d=>d.series))];
+  document.getElementById('tabs').innerHTML = series.map(s=>
+    `<button class="tab ${s===activeSeries?'active':''}" data-s="${s}">${s}</button>`
+  ).join('');
+  document.querySelectorAll('.tab').forEach(t=>{
+    t.onclick=()=>{
+      activeSeries=t.dataset.s;
+      document.querySelectorAll('.tab').forEach(x=>x.classList.remove('active'));
+      t.classList.add('active');
+      renderGrid();
+    };
+  });
+}
+
+// ===== 卡片网格 =====
+function renderGrid(){
+  const list = DATA.filter(d=>activeSeries==="全部"||d.series===activeSeries);
+  document.getElementById('grid').innerHTML = list.map(d=>{
+    if(d.type==='video'){
+      return `<div class="card" onclick="openVideo('${d.id}','${d.title}','${d.usl}')">
+        <div class="thumb video"><div class="play">▶</div></div>
+        <div class="meta">
+          <div class="id">${d.id}</div>
+          <div class="title">${d.title}</div>
+          <div class="series">${d.series}</div>
+          <div class="quota">${d.quota||'free'}</div>
+        </div></div>`;
+    }
+    if(d.type==='character'){
+      return `<div class="card" onclick="openCharacter('${d.id}','${d.title}','${d.usl}')">
+        <div class="thumb character"><div class="icon">♦</div></div>
+        <div class="meta">
+          <div class="id">${d.id}</div>
+          <div class="title">${d.title}</div>
+          <div class="series">${d.series}</div>
+          <div class="quota">${d.quota||'free'}</div>
+        </div></div>`;
+    }
+    return `<div class="card" onclick="openLb('${d.img}','${d.title}','${d.usl}')">
+      <img class="thumb" src="${d.img}" alt="${d.title}" loading="lazy">
+      <div class="meta">
+        <div class="id">${d.id}</div>
+        <div class="title">${d.title}</div>
+        <div class="series">${d.series}</div>
+        <div class="quota">${d.quota||'free'}</div>
+      </div></div>`;
+  }).join('');
+}
+
+// ===== 灯箱 =====
+function openLb(src,title,usl){
+  document.getElementById('lb-img').src=src;
+  document.getElementById('lb-title').textContent=title;
+  document.getElementById('lb-usl').textContent=usl;
+  document.getElementById('lb').classList.add('show');
+}
+function openVideo(id,title,usl){
+  document.getElementById('lb-img').src="";
+  document.getElementById('lb-title').textContent=title+"（已归档·本地持久化）";
+  document.getElementById('lb-usl').textContent=usl;
+  document.getElementById('lb').classList.add('show');
+}
+function openCharacter(id,title,usl){
+  document.getElementById('lb-img').src="";
+  document.getElementById('lb-title').textContent=title+"（角色资产·已锁档）";
+  document.getElementById('lb-usl').textContent=usl;
+  document.getElementById('lb').classList.add('show');
+}
+
+// ===== 规则面板折叠 =====
+function toggleRulePanel(){
+  const body = document.getElementById('rule-body');
+  const header = document.querySelector('.rule-header');
+  body.classList.toggle('show');
+  header.classList.toggle('open');
+}
+
+// ===== Toast =====
+function showToast(msg,type='info'){
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.className = `toast ${type}`;
+  setTimeout(()=>t.classList.add('show'),10);
+  setTimeout(()=>t.classList.remove('show'),3000);
+}
+
+// ===== CSV导入 =====
+function handleCSVImport(input){
+  const file = input.files[0];
+  if(!file) return;
+  const reader = new FileReader();
+  reader.onload = function(e){
+    try {
+      const text = e.target.result;
+      const imported = parseCSV(text);
+      if(imported.length === 0){
+        showToast('CSV解析完成，无有效数据行','error');
+        return;
+      }
+      // 校验：过滤付费资产
+      const valid = imported.filter(a => a.quota !== 'paid' && a.quota !== '付费');
+      const blocked = imported.length - valid.length;
+      // 去重：按id合并
+      const existingIds = new Set(DATA.map(d=>d.id));
+      const newItems = valid.filter(a=>!existingIds.has(a.id));
+      const updatedItems = valid.filter(a=>existingIds.has(a.id));
+      // 更新已存在的
+      updatedItems.forEach(item=>{
+        const idx = DATA.findIndex(d=>d.id===item.id);
+        if(idx>=0) DATA[idx] = {...DATA[idx], ...item};
+      });
+      // 添加新的
+      DATA = [...DATA, ...newItems];
+      // 重新渲染
+      renderStats();
+      renderTabs();
+      renderGrid();
+      let msg = `导入完成：新增 ${newItems.length} 项，更新 ${updatedItems.length} 项`;
+      if(blocked>0) msg += `，拦截付费资产 ${blocked} 项`;
+      showToast(msg, blocked>0 ? 'info' : 'success');
+    } catch(err) {
+      showToast('CSV解析失败：'+err.message,'error');
+    }
+  };
+  reader.readAsText(file,'UTF-8');
+  input.value = '';
+}
+
+function parseCSV(text){
+  const lines = text.trim().split('\n');
+  if(lines.length < 2) return [];
+  // 解析表头
+  const headers = lines[0].split(',').map(h=>h.trim().replace(/^"|"$/g,''));
+  const result = [];
+  for(let i=1;i<lines.length;i++){
+    const values = lines[i].split(',').map(v=>v.trim().replace(/^"|"$/g,''));
+    const obj = {};
+    headers.forEach((h,idx)=>{
+      obj[h] = values[idx] || '';
+    });
+    // 映射字段
+    const item = {
+      id: obj.id || obj['资产ID'] || obj['asset_id'] || '',
+      title: obj.title || obj['标题'] || obj['name'] || '',
+      series: obj.series || obj['系列'] || obj['series_name'] || '',
+      img: obj.img || obj['resource_url'] || obj['url'] || obj['图片URL'] || '',
+      usl: obj.usl || obj['USL'] || obj['usl_id'] || '',
+      quota: obj.quota || obj['额度类型'] || 'free',
+      type: obj.type || obj['类型'] || (obj.img ? 'image' : 'unknown')
+    };
+    if(item.id && item.title) result.push(item);
+  }
+  return result;
+}
+
+// ===== 导出CSV =====
+function exportCSV(){
+  const headers = ['id','type','series','title','usl','img','quota'];
+  const rows = DATA.map(d=>[
+    d.id, d.type||'image', d.series, d.title, d.usl, d.img||'', d.quota||'free'
+  ]);
+  const csv = [headers.join(','), ...rows.map(r=>r.join(','))].join('\n');
+  const blob = new Blob(['\ufeff'+csv], {type:'text/csv;charset=utf-8'});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = 'media_manifest_export.csv';
+  a.click();
+  URL.revokeObjectURL(url);
+  showToast('台账CSV已导出','success');
+}
+
+// 启动
+init();
+</script>
+</body>
+</html>

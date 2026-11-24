@@ -1,0 +1,511 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>下一代安全远程终端协议 · 自研白皮书大纲</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%231F5EFF'/%3E%3Cpath d='M18 42 L36 32 L18 22' fill='none' stroke='%23fff' stroke-width='6' stroke-linecap='round' stroke-linejoin='round'/%3E%3Cpath d='M38 46 L48 46' stroke='%23fff' stroke-width='6' stroke-linecap='round'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="https://miaoda.feishu.cn/fonts/css2?family=Noto+Sans+SC:wght@400;500;700;800&display=swap">
+<style>
+  :root{
+    --bg:#F5F7FA; --paper:#FFFFFF; --ink:#1B2430; --muted:#5A6B7F;
+    --line:#DDE3EA; --accent:#1F5EFF; --accent-soft:#EAF0FF;
+    --ssh:#64748B; --ssh-soft:#EEF1F5; --wg:#0E9F8A; --wg-soft:#E5F6F2;
+    --new:#2563EB; --new-soft:#EAF0FF; --warn:#B45309;
+    --mono:ui-monospace,"SF Mono","Cascadia Mono",Consolas,"Liberation Mono",monospace;
+  }
+  *{box-sizing:border-box; margin:0; padding:0;}
+  html{scroll-behavior:auto;}
+  body{
+    background:var(--bg); color:var(--ink);
+    font-family:"Noto Sans SC",-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;
+    font-size:15px; line-height:1.75; -webkit-font-smoothing:antialiased;
+  }
+  .wrap{max-width:920px; margin:0 auto; padding:0 18px 72px;}
+
+  /* ===== Header ===== */
+  header{padding:56px 0 28px; border-bottom:1px solid var(--line);}
+  .eyebrow{
+    display:inline-flex; align-items:center; gap:8px;
+    font-size:12.5px; font-weight:700; letter-spacing:.14em; color:var(--accent);
+  }
+  .eyebrow svg{display:block;}
+  h1{font-size:34px; line-height:1.25; font-weight:800; margin:14px 0 10px; letter-spacing:-.01em;}
+  .sub{font-size:16px; color:var(--muted); max-width:70ch;}
+  .meta{
+    margin-top:16px; display:flex; flex-wrap:wrap; gap:8px;
+    font-size:12.5px; color:var(--muted);
+  }
+  .meta span{
+    background:var(--paper); border:1px solid var(--line); border-radius:999px;
+    padding:3px 12px;
+  }
+
+  /* ===== Lead & takeaways ===== */
+  .lead{margin:28px 0 8px; font-size:15.5px; color:var(--ink); max-width:75ch;}
+  .takeaways{display:grid; grid-template-columns:repeat(3,1fr); gap:14px; margin-top:20px;}
+  .tk{
+    background:var(--paper); border:1px solid var(--line); border-radius:12px;
+    padding:16px 16px 14px;
+  }
+  .tk .no{font-size:12px; font-weight:700; color:var(--accent); letter-spacing:.06em;}
+  .tk h3{font-size:14.5px; font-weight:700; margin:6px 0 4px;}
+  .tk p{font-size:14px; color:var(--muted); line-height:1.6;}
+
+  /* ===== Sections ===== */
+  section{margin-top:52px;}
+  .sec-head{display:flex; align-items:baseline; gap:12px; border-bottom:2px solid var(--ink); padding-bottom:10px;}
+  .sec-num{font-family:var(--mono); font-size:15px; font-weight:700; color:var(--accent);}
+  h2{font-size:22px; font-weight:800; letter-spacing:-.01em;}
+  .sec-desc{margin-top:14px; color:var(--muted); max-width:78ch; font-size:14.5px;}
+  h3.blk{font-size:15px; font-weight:700; margin:24px 0 10px;}
+  p.body{margin:8px 0; max-width:78ch; font-size:14.5px;}
+
+  /* pain cards */
+  .pain-grid{display:grid; grid-template-columns:repeat(2,1fr); gap:12px; margin-top:16px;}
+  .pain{background:var(--paper); border:1px solid var(--line); border-radius:10px; padding:14px 16px;}
+  .pain b{display:block; font-size:14px; margin-bottom:4px;}
+  .pain span{font-size:14px; color:var(--muted); line-height:1.6; display:block;}
+  .goal{
+    margin-top:18px; background:var(--accent-soft); border:1px solid #D3E0FF;
+    border-radius:10px; padding:12px 16px; font-size:14px;
+  }
+  .goal b{color:var(--accent);}
+
+  /* threat model */
+  .threat{display:grid; grid-template-columns:repeat(3,1fr); gap:12px; margin-top:16px;}
+  .threat .col{background:var(--paper); border:1px solid var(--line); border-radius:10px; padding:14px 16px;}
+  .threat .col h4{font-size:13.5px; font-weight:700; margin-bottom:8px;}
+  .threat ul{list-style:none;}
+  .threat li{font-size:14px; color:var(--muted); padding:3px 0 3px 14px; position:relative;}
+  .threat li::before{content:""; position:absolute; left:0; top:12px; width:6px; height:6px; border-radius:2px; background:var(--accent);}
+
+  /* ===== V1 architecture ===== */
+  .arch-note{font-size:12.5px; color:var(--muted); margin:8px 0 14px;}
+  .arch{display:grid; grid-template-columns:repeat(3,1fr); gap:14px;}
+  .stack{background:var(--paper); border:1px solid var(--line); border-radius:12px; overflow:hidden; display:flex; flex-direction:column;}
+  .stack-head{padding:12px 14px; border-bottom:1px solid var(--line); display:flex; align-items:center; gap:8px; flex-wrap:wrap;}
+  .dot{width:10px; height:10px; border-radius:50%; flex:none;}
+  .stack-head b{font-size:15px; font-weight:700;}
+  .tag{font-size:11.5px; font-weight:500; padding:1px 9px; border-radius:999px; margin-left:auto;}
+  .tag.a{color:var(--ssh); background:var(--ssh-soft);}
+  .tag.b{color:var(--wg); background:var(--wg-soft);}
+  .tag.c{color:var(--new); background:var(--new-soft);}
+  .layers{display:flex; flex-direction:column; gap:0; padding:12px;}
+  .layer{
+    border:1px solid var(--line); border-left-width:3px; border-radius:8px;
+    padding:9px 12px; font-size:13px; line-height:1.45; background:#FCFDFE;
+  }
+  .layer small{display:block; color:var(--muted); font-size:11.5px;}
+  .stack.a .layer{border-left-color:var(--ssh);}
+  .stack.b .layer{border-left-color:var(--wg);}
+  .stack.c .layer{border-left-color:var(--new);}
+  .down{text-align:center; color:#AAB4C2; font-size:12px; line-height:1; padding:4px 0;}
+  .compare{margin-top:22px;}
+  .compare h3{font-size:14px; font-weight:700; margin-bottom:10px;}
+  .table-scroll{overflow-x:auto; border:1px solid var(--line); border-radius:10px; background:var(--paper);}
+  table{width:100%; border-collapse:collapse; table-layout:fixed; min-width:620px;}
+  colgroup col:nth-child(1){width:16%;} colgroup col:nth-child(2){width:28%;}
+  colgroup col:nth-child(3){width:28%;} colgroup col:nth-child(4){width:28%;}
+  th,td{padding:9px 12px; font-size:13px; text-align:left; vertical-align:top; border-bottom:1px solid var(--line);}
+  th{background:#F2F4F8; font-weight:700;}
+  tr:last-child td{border-bottom:none;}
+  td.dim{font-weight:700; color:var(--ink); background:#FAFBFC;}
+
+  /* ===== V2 state machine ===== */
+  .svg-box{
+    margin-top:16px; background:var(--paper); border:1px solid var(--line);
+    border-radius:12px; padding:14px 10px 8px;
+  }
+  .svg-box svg{width:100%; height:auto; display:block;}
+  .fig-note{font-size:12.5px; color:var(--muted); margin-top:8px; padding:0 6px;}
+
+  /* ===== V3 timeline ===== */
+  .tl{margin-top:20px;}
+  .tl-row{display:grid; grid-template-columns:92px 30px 1fr; gap:0 10px;}
+  .tl-time{
+    text-align:right; font-family:var(--mono); font-size:12.5px; color:var(--muted);
+    padding-top:2px; white-space:nowrap;
+  }
+  .tl-axis{position:relative;}
+  .tl-axis::before{content:""; position:absolute; left:50%; top:0; bottom:0; width:2px; background:var(--line); transform:translateX(-50%);}
+  .tl-row:first-child .tl-axis::before{top:10px;}
+  .tl-row:last-child .tl-axis::before{bottom:calc(100% - 14px);}
+  .tl-dot{
+    display:inline-block; width:12px; height:12px; border-radius:50%; background:var(--accent);
+    border:2px solid var(--paper); box-shadow:0 0 0 2px var(--accent);
+    position:relative; z-index:1; justify-self:center; align-self:start; margin-top:6px;
+  }
+  .tl-body{padding-bottom:26px;}
+  .tl-body h4{font-size:14.5px; font-weight:700;}
+  .tl-body p{font-size:14px; color:var(--muted); margin-top:3px; max-width:64ch;}
+
+  /* ===== frame layout ===== */
+  .frame{margin-top:14px; background:var(--paper); border:1px solid var(--line); border-radius:12px; padding:16px;}
+  .frame-label{font-family:var(--mono); font-size:11.5px; color:var(--muted); margin-bottom:6px;}
+  .frame-strip{display:flex; flex-wrap:wrap; gap:6px;}
+  .fld{
+    flex:1 1 auto; min-width:58px; text-align:center;
+    border:1px solid #C9D4E4; background:#F7F9FC; border-radius:7px; padding:8px 6px;
+  }
+  .fld b{display:block; font-family:var(--mono); font-size:12px; color:var(--ink); white-space:nowrap;}
+  .fld span{font-family:var(--mono); font-size:10.5px; color:var(--muted);}
+  .fld.pay{flex:2 1 120px; border-style:dashed; background:#FBFCFE;}
+  .frame-caption{margin-top:10px; font-size:12.5px; color:var(--muted);}
+
+  /* ===== capability 3-col ===== */
+  .caps{display:grid; grid-template-columns:repeat(3,1fr); gap:12px; margin-top:16px;}
+  .cap{background:var(--paper); border:1px solid var(--line); border-radius:10px; padding:14px 16px;}
+  .cap h4{font-size:14px; font-weight:700; margin-bottom:6px;}
+  .cap p{font-size:14px; color:var(--muted); line-height:1.65;}
+
+  /* ===== risk / audit ===== */
+  .two-col{display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-top:16px;}
+  .card{background:var(--paper); border:1px solid var(--line); border-radius:10px; padding:14px 16px;}
+  .card h4{font-size:14px; font-weight:700; margin-bottom:6px;}
+  .card ul{list-style:none;}
+  .card li{font-size:14px; color:var(--muted); padding:3px 0; position:relative; padding-left:14px;}
+  .card li::before{content:"·"; position:absolute; left:2px; font-weight:800; color:var(--accent);}
+
+  footer{
+    margin-top:56px; border-top:1px solid var(--line); padding-top:18px;
+    font-size:12.5px; color:var(--muted);
+  }
+
+  @media (max-width:720px){
+    h1{font-size:27px;}
+    .takeaways,.threat,.caps,.two-col{grid-template-columns:1fr;}
+    .arch{grid-template-columns:1fr;}
+    .pain-grid{grid-template-columns:1fr;}
+    .tl-row{grid-template-columns:76px 26px 1fr;}
+    .sub{font-size:15px;}
+    .svg-box{overflow-x:auto;}
+    .svg-box svg{min-width:680px;}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <!-- ===== Header ===== -->
+  <header>
+    <div class="eyebrow">
+      <svg width="15" height="15" viewBox="0 0 64 64" fill="none" aria-hidden="true"><path d="M14 44 L36 31 L14 18" stroke="#1F5EFF" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/><path d="M38 50 L52 50" stroke="#1F5EFF" stroke-width="8" stroke-linecap="round"/></svg>
+      技术白皮书 · 概念大纲 v0.1
+    </div>
+    <h1>下一代安全远程终端协议</h1>
+    <p class="sub">面向弱网漫游、边缘计算与云原生环境的自研协议设计框架：从威胁模型、加密设计、握手状态机到报文格式与迁移路线的完整大纲。</p>
+    <div class="meta">
+      <span>状态：概念设计草案</span>
+      <span>用途：技术讨论与路线评估</span>
+      <span>日期：2026-09</span>
+      <span>类别：远程访问 / 安全协议</span>
+    </div>
+  </header>
+
+  <!-- ===== Lead & takeaways ===== -->
+  <p class="lead">SSH 仍是行业基准，但它的 TCP 承载、握手流程与一体化设计已显老旧。本大纲并列三条路线——原生 SSH、WireGuard+SSH、基于 Noise/QUIC 的全新自研协议——并完整展开自研方案的各项设计要点。</p>
+  <div class="takeaways">
+    <div class="tk"><div class="no">结论 01</div><h3>通用运维：SSH 仍是基准</h3><p>20 年生态与工具链不可替代，不建议为替换而替换；先定义真实痛点场景。</p></div>
+    <div class="tk"><div class="no">结论 02</div><h3>弱网/边缘：低风险升级</h3><p>WireGuard(Noise)+SSH 保留全部工具生态，先解决传输层与漫游问题，成本最低。</p></div>
+    <div class="tk"><div class="no">结论 03</div><h3>完全自研：生态是壁垒</h3><p>技术可行，但应走「内部闭环 → 网关桥接 → 试点 → 标准化」的渐进路线。</p></div>
+  </div>
+
+  <!-- ===== 01 背景与动机 ===== -->
+  <section>
+    <div class="sec-head"><span class="sec-num">01</span><h2>背景与动机：SSH 的四个历史包袱</h2></div>
+    <p class="sec-desc">SSH-2 自 2006 年标准化至今近二十年，核心设计未变。以下四项是其在新场景下的主要制约。</p>
+    <div class="pain-grid">
+      <div class="pain"><b>TCP 承载，弱网易断</b><span>网络抖动、IP/端口切换即断连；Mosh 以应用层状态同步缓解，但未进入主流。</span></div>
+      <div class="pain"><b>握手流程较重</b><span>TCP 三次握手 + 密钥协商 + 认证多轮 RTT，冷连接延迟明显。</span></div>
+      <div class="pain"><b>一体化设计不优雅</b><span>shell、SCP/SFTP、端口转发各成体系，channel 复用缺乏细粒度流控。</span></div>
+      <div class="pain"><b>密码学历史包袱</b><span>需长期兼容 ssh-rsa、3DES-CBC 等旧算法，攻击面与维护成本持续累积。</span></div>
+    </div>
+    <div class="goal"><b>设计目标：</b>默认安全 · 弱网漫游不断连 · 现代密码学 · 模块化可演进 · 审计原生内置。</div>
+  </section>
+
+  <!-- ===== 02 威胁模型 ===== -->
+  <section>
+    <div class="sec-head"><span class="sec-num">02</span><h2>威胁模型</h2></div>
+    <p class="sec-desc">协议设计先立假设：攻击者能做到什么、必须防住什么、v1 明确不做哪些对抗。</p>
+    <div class="threat">
+      <div class="col">
+        <h4>攻击者模型</h4>
+        <ul>
+          <li>网络中间人：被动窃听</li>
+          <li>主动注入与重放</li>
+          <li>身份伪造：伪客户端 / 伪服务器</li>
+          <li>资源耗尽型 DoS（握手放大）</li>
+          <li>流量分析（可选对抗项）</li>
+        </ul>
+      </div>
+      <div class="col">
+        <h4>安全目标（必须满足）</h4>
+        <ul>
+          <li>机密性与完整性</li>
+          <li>双向强认证</li>
+          <li>前向保密（PFS）</li>
+          <li>抗重放与抗握手 DoS</li>
+          <li>全会话可审计、可追溯</li>
+        </ul>
+      </div>
+      <div class="col">
+        <h4>v1 非目标</h4>
+        <ul>
+          <li>抗量子计算（列为 v2 备选）</li>
+          <li>端点完全沦陷后的防护</li>
+          <li>匿名性与混淆传输</li>
+          <li>抵抗流量指纹识别</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== 03 总体架构 ===== -->
+  <section>
+    <div class="sec-head"><span class="sec-num">03</span><h2>总体架构：三条技术路线对比</h2></div>
+    <p class="sec-desc">核心问题不是「谁更好」，而是「在什么场景下选哪条」。下图为三种方案的协议栈对比（示意）。</p>
+    <p class="arch-note">示意：协议栈分层结构，用于直观对比，非精确报文规范。</p>
+
+    <div class="arch">
+      <!-- A 原生 SSH -->
+      <div class="stack a">
+        <div class="stack-head"><span class="dot" style="background:var(--ssh)"></span><b>原生 SSH</b><span class="tag a">现状基准</span></div>
+        <div class="layers">
+          <div class="layer">应用：SHELL / SCP / SFTP / 隧道</div>
+          <div class="down">↓</div>
+          <div class="layer">SSH 连接层（channel 复用，流控弱）</div>
+          <div class="down">↓</div>
+          <div class="layer">SSH 用户认证层</div>
+          <div class="down">↓</div>
+          <div class="layer">SSH 传输层（密钥协商 + 加密）</div>
+          <div class="down">↓</div>
+          <div class="layer">TCP · 端口 22</div>
+        </div>
+      </div>
+      <!-- B WireGuard + SSH -->
+      <div class="stack b">
+        <div class="stack-head"><span class="dot" style="background:var(--wg)"></span><b>WireGuard + SSH</b><span class="tag b">低风险升级</span></div>
+        <div class="layers">
+          <div class="layer">SSH 应用与协议栈（原样复用）</div>
+          <div class="down">↓</div>
+          <div class="layer">WireGuard 隧道（Noise-IK 握手）</div>
+          <div class="down">↓</div>
+          <div class="layer">内核态加密 · 自动漫游 · 隧道级 ACL</div>
+          <div class="down">↓</div>
+          <div class="layer">UDP（任意端口，可伪装）</div>
+        </div>
+      </div>
+      <!-- C 全新自研 -->
+      <div class="stack c">
+        <div class="stack-head"><span class="dot" style="background:var(--new)"></span><b>全新自研协议</b><span class="tag c">本大纲主体</span></div>
+        <div class="layers">
+          <div class="layer">应用：shell / 文件 / 转发 / 审计（原生一体）</div>
+          <div class="down">↓</div>
+          <div class="layer">会话层：多路复用 · 流控 · ACL · 录制</div>
+          <div class="down">↓</div>
+          <div class="layer">加密层：Noise / TLS1.3（X25519 + ChaCha20）</div>
+          <div class="down">↓</div>
+          <div class="layer">QUIC 传输：0-RTT · 连接迁移 · 流级流控</div>
+          <div class="down">↓</div>
+          <div class="layer">UDP</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="compare">
+      <h3>多维度对比</h3>
+      <div class="table-scroll">
+        <table>
+          <colgroup><col><col><col><col></colgroup>
+          <tr><th>维度</th><th>原生 SSH</th><th>WireGuard + SSH</th><th>全新自研</th></tr>
+          <tr><td class="dim">传输层</td><td>TCP</td><td>UDP + WireGuard 隧道</td><td>UDP + QUIC</td></tr>
+          <tr><td class="dim">弱网抗性</td><td>差，易断连</td><td>好，隧道自动漫游</td><td>好，连接迁移不断连</td></tr>
+          <tr><td class="dim">握手速度</td><td>多轮 RTT</td><td>隧道 1-RTT</td><td>0-RTT 恢复 / 1-RTT 首连</td></tr>
+          <tr><td class="dim">加密实现</td><td>SSH 套件（含旧算法）</td><td>Noise-IK，内核态</td><td>Noise/TLS1.3，模块化可轮换</td></tr>
+          <tr><td class="dim">多路复用</td><td>channel，流控弱</td><td>复用 SSH</td><td>流级复用 + 细粒度流控</td></tr>
+          <tr><td class="dim">文件传输</td><td>SCP/SFTP 分离</td><td>复用 SFTP</td><td>原生内置一体</td></tr>
+          <tr><td class="dim">审计管控</td><td>需外部堡垒机</td><td>需外部堡垒机</td><td>原生内置 ACL + 会话录制</td></tr>
+          <tr><td class="dim">生态兼容</td><td>全行业</td><td>全行业</td><td>需自建 + 网关桥接</td></tr>
+          <tr><td class="dim">部署成本</td><td>低</td><td>中</td><td>高</td></tr>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== 04 传输与加密 ===== -->
+  <section>
+    <div class="sec-head"><span class="sec-num">04</span><h2>传输与加密设计</h2></div>
+    <p class="sec-desc">自研方案的关键选型：用现代传输与密码原语替换 SSH 的历史积累。</p>
+    <div class="caps">
+      <div class="cap"><h4>传输层</h4><p>QUIC（HTTP/3 同款）承载：0/1-RTT 握手、连接迁移、流级流控与乱序处理；备选 Noise over UDP 轻量实现。</p></div>
+      <div class="cap"><h4>密钥交换与认证</h4><p>X25519 + ECDHE 前向保密；Ed25519 签名密钥对 + 短期证书双向认证，支持硬件安全密钥；预留 X25519Kyber768 后量子备选。</p></div>
+      <div class="cap"><h4>加密套件与防护</h4><p>默认 ChaCha20-Poly1305，可选 AES-256-GCM；套件可协商、可轮换、可下线（目录化配置）。包序号 + 滑动窗口防重放；QUIC cookie 机制防握手 DoS。</p></div>
+    </div>
+  </section>
+
+  <!-- ===== 05 握手与状态机 ===== -->
+  <section>
+    <div class="sec-head"><span class="sec-num">05</span><h2>握手流程与状态机</h2></div>
+    <p class="sec-desc">首次连接 1-RTT：HELLO → 密钥协商 → 双向认证 → ESTABLISHED；会话恢复 0-RTT，携带恢复令牌直接发数据。核心状态机如下（示意）。</p>
+    <div class="svg-box">
+      <svg viewBox="0 0 880 320" role="img" aria-label="自研协议连接状态机：CLOSED、HANDSHAKE、AUTH、ESTABLISHED、MIGRATING 五个状态及迁移关系">
+        <defs>
+          <marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+            <path d="M0,0 L10,5 L0,10 z" fill="#8A97A8"/>
+          </marker>
+        </defs>
+        <!-- edges -->
+        <line x1="180" y1="160" x2="240" y2="160" stroke="#8A97A8" stroke-width="1.6" marker-end="url(#ar)"/>
+        <line x1="410" y1="160" x2="470" y2="160" stroke="#8A97A8" stroke-width="1.6" marker-end="url(#ar)"/>
+        <line x1="640" y1="160" x2="700" y2="160" stroke="#8A97A8" stroke-width="1.6" marker-end="url(#ar)"/>
+        <line x1="790" y1="188" x2="790" y2="240" stroke="#8A97A8" stroke-width="1.6" marker-end="url(#ar)"/>
+        <line x1="770" y1="240" x2="770" y2="196" stroke="#8A97A8" stroke-width="1.6" marker-end="url(#ar)"/>
+        <path d="M470,188 Q290,262 102,188" fill="none" stroke="#8A97A8" stroke-width="1.6" marker-end="url(#ar)"/>
+        <path d="M700,188 Q445,300 182,188" fill="none" stroke="#8A97A8" stroke-width="1.6" marker-end="url(#ar)"/>
+        <!-- edge labels -->
+        <text x="210" y="150" text-anchor="middle" font-size="11.5" fill="#5A6B7F" style="paint-order:stroke;stroke:#fff;stroke-width:3px">发起连接</text>
+        <text x="440" y="150" text-anchor="middle" font-size="11.5" fill="#5A6B7F" style="paint-order:stroke;stroke:#fff;stroke-width:3px">密钥协商完成</text>
+        <text x="670" y="150" text-anchor="middle" font-size="11.5" fill="#5A6B7F" style="paint-order:stroke;stroke:#fff;stroke-width:3px">认证通过</text>
+        <text x="799" y="218" font-size="11.5" fill="#5A6B7F">网络切换</text>
+        <text x="758" y="226" text-anchor="end" font-size="11.5" fill="#5A6B7F" style="paint-order:stroke;stroke:#fff;stroke-width:3px">迁移完成</text>
+        <text x="286" y="248" font-size="11.5" fill="#5A6B7F" style="paint-order:stroke;stroke:#fff;stroke-width:3px">认证失败</text>
+        <text x="448" y="290" text-anchor="middle" font-size="11.5" fill="#5A6B7F" style="paint-order:stroke;stroke:#fff;stroke-width:3px">正常关闭 / 超时</text>
+        <!-- nodes -->
+        <g>
+          <rect x="20" y="132" width="160" height="56" rx="14" fill="#fff" stroke="#AAB4C2" stroke-width="1.6"/>
+          <text x="100" y="158" text-anchor="middle" font-size="14.5" font-weight="700" fill="#1B2430">CLOSED</text>
+          <text x="100" y="176" text-anchor="middle" font-size="11" fill="#5A6B7F">初始 / 终止</text>
+        </g>
+        <g>
+          <rect x="250" y="132" width="160" height="56" rx="14" fill="#EAF0FF" stroke="#1F5EFF" stroke-width="1.6"/>
+          <text x="330" y="158" text-anchor="middle" font-size="14.5" font-weight="700" fill="#1B2430">HANDSHAKE</text>
+          <text x="330" y="176" text-anchor="middle" font-size="11" fill="#5A6B7F">密钥协商</text>
+        </g>
+        <g>
+          <rect x="480" y="132" width="160" height="56" rx="14" fill="#EAF0FF" stroke="#1F5EFF" stroke-width="1.6"/>
+          <text x="560" y="158" text-anchor="middle" font-size="14.5" font-weight="700" fill="#1B2430">AUTH</text>
+          <text x="560" y="176" text-anchor="middle" font-size="11" fill="#5A6B7F">双向身份认证</text>
+        </g>
+        <g>
+          <rect x="710" y="132" width="160" height="56" rx="14" fill="#E5F6F2" stroke="#0E9F8A" stroke-width="1.6"/>
+          <text x="790" y="158" text-anchor="middle" font-size="14.5" font-weight="700" fill="#1B2430">ESTABLISHED</text>
+          <text x="790" y="176" text-anchor="middle" font-size="11" fill="#5A6B7F">多路复用会话</text>
+        </g>
+        <g>
+          <rect x="710" y="250" width="160" height="56" rx="14" fill="#FFF7E8" stroke="#B45309" stroke-width="1.6"/>
+          <text x="790" y="276" text-anchor="middle" font-size="14.5" font-weight="700" fill="#1B2430">MIGRATING</text>
+          <text x="790" y="294" text-anchor="middle" font-size="11" fill="#5A6B7F">连接迁移 · 保活</text>
+        </g>
+      </svg>
+      <p class="fig-note">示意：MIGRATING 状态对应 QUIC 连接迁移——IP/端口变化时会话不中断；任意状态发生致命错误回退 CLOSED。</p>
+    </div>
+  </section>
+
+  <!-- ===== 06 报文格式 ===== -->
+  <section>
+    <div class="sec-head"><span class="sec-num">06</span><h2>报文（帧）格式</h2></div>
+    <p class="sec-desc">统一帧结构承载控制与数据，12 字节帧头 + 变长载荷，头部固定便于硬件加速。</p>
+    <div class="frame">
+      <div class="frame-label">统一帧头（12B）+ 载荷</div>
+      <div class="frame-strip">
+        <div class="fld"><b>Type</b><span>1B</span></div>
+        <div class="fld"><b>Flags</b><span>1B</span></div>
+        <div class="fld"><b>StreamID</b><span>2B</span></div>
+        <div class="fld"><b>Length</b><span>2B</span></div>
+        <div class="fld"><b>SeqNo</b><span>4B</span></div>
+        <div class="fld"><b>Reserved</b><span>2B</span></div>
+        <div class="fld pay"><b>Payload</b><span>变长</span></div>
+      </div>
+      <p class="frame-caption">Type：帧类型；Flags：流标记/优先级；StreamID：逻辑流标识；Length：载荷长度；SeqNo：防重放序号；Reserved：扩展预留。</p>
+    </div>
+    <div class="compare">
+      <h3>控制帧类型（初始定义）</h3>
+      <div class="table-scroll">
+        <table>
+          <colgroup><col style="width:30%"><col style="width:70%"></colgroup>
+          <tr><th>帧类型</th><th>用途</th></tr>
+          <tr><td class="dim">HELLO</td><td>连接发起，协商版本与能力</td></tr>
+          <tr><td class="dim">AUTH</td><td>携带证书/令牌，双向认证</td></tr>
+          <tr><td class="dim">CHANNEL_OPEN</td><td>打开逻辑流（shell / 文件 / 转发）</td></tr>
+          <tr><td class="dim">WINDOW_UPDATE</td><td>流级流量控制</td></tr>
+          <tr><td class="dim">PING / PONG</td><td>保活与 RTT 探测</td></tr>
+          <tr><td class="dim">ALG_SWITCH</td><td>运行中加密套件轮换</td></tr>
+          <tr><td class="dim">DATA</td><td>携带流数据（复用同一加密连接）</td></tr>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== 07 内置能力 ===== -->
+  <section>
+    <div class="sec-head"><span class="sec-num">07</span><h2>原生内置能力</h2></div>
+    <p class="sec-desc">自研协议把 SSH 时代需要外部工具补齐的能力下沉到协议层。</p>
+    <div class="caps">
+      <div class="cap"><h4>多路复用</h4><p>单条加密连接承载 shell、文件传输、端口转发与会话录制流；流级优先级与流控，对比 SSH channel 更细粒度，UDP 下无队头阻塞。</p></div>
+      <div class="cap"><h4>访问控制与审计</h4><p>内置 RBAC/ACL 与证书自动轮换；全会话录制、命令级审计原生输出；默认拒绝、最小权限。</p></div>
+      <div class="cap"><h4>弱网与移动性</h4><p>QUIC 连接迁移 + 冗余确认 + 乱序处理；对比 Mosh 的应用层状态同步，本项目走传输层迁移，端侧实现更轻。</p></div>
+    </div>
+  </section>
+
+  <!-- ===== 08 生态兼容与迁移路线 ===== -->
+  <section>
+    <div class="sec-head"><span class="sec-num">08</span><h2>生态兼容与迁移路线</h2></div>
+    <p class="sec-desc">自研协议的最大风险是生态壁垒，因此采用渐进路线：先内部闭环，再通过网关桥接保留 SSH 工具链，最后才谈标准化。</p>
+    <div class="tl">
+      <div class="tl-row">
+        <div class="tl-time">0 – 3 月</div>
+        <div class="tl-axis"><span class="tl-dot"></span></div>
+        <div class="tl-body"><h4>阶段 0 · 概念验证</h4><p>单机原型 + 内部闭环使用；验证握手、状态机、弱网迁移行为与报文格式。</p></div>
+      </div>
+      <div class="tl-row">
+        <div class="tl-time">3 – 9 月</div>
+        <div class="tl-axis"><span class="tl-dot"></span></div>
+        <div class="tl-body"><h4>阶段 1 · 网关桥接</h4><p>提供 SSH 协议网关，现有 ssh / scp / 自动化脚本无感接入，工具生态不丢。</p></div>
+      </div>
+      <div class="tl-row">
+        <div class="tl-time">9 – 18 月</div>
+        <div class="tl-axis"><span class="tl-dot"></span></div>
+        <div class="tl-body"><h4>阶段 2 · 试点运营</h4><p>边缘设备与弱网集群试点；补齐审计、合规与堡垒机/监控体系集成。</p></div>
+      </div>
+      <div class="tl-row">
+        <div class="tl-time">18 个月+</div>
+        <div class="tl-axis"><span class="tl-dot"></span></div>
+        <div class="tl-body"><h4>阶段 3 · 标准化与开源</h4><p>提交 IETF 讨论、社区化、生态共建；此阶段前不承诺通用替代 SSH。</p></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== 09 安全审计与风险 ===== -->
+  <section>
+    <div class="sec-head"><span class="sec-num">09</span><h2>安全审计、风险与开放问题</h2></div>
+    <div class="two-col">
+      <div class="card">
+        <h4>强制审计项</h4>
+        <ul>
+          <li>第三方密码学审计（交付前必做）</li>
+          <li>形式化验证：Tamarin / ProVerif</li>
+          <li>持续模糊测试（OSS-Fuzz 类流水线）</li>
+          <li>CVE 响应与套件下线流程</li>
+          <li>状态机与握手路径的对抗性测试</li>
+        </ul>
+      </div>
+      <div class="card">
+        <h4>主要风险与开放问题</h4>
+        <ul>
+          <li>生态壁垒：客户端/服务端/工具链需重建（最大风险）</li>
+          <li>密码学审计周期长、成本高</li>
+          <li>UDP 可能被运营商 QoS / 防火墙限速（QUIC 已知问题）</li>
+          <li>开放问题：抗量子、匿名混淆、MTU 与包大小策略、堡垒机集成方式</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    本页为概念设计大纲（示意），用于技术讨论与路线评估，非正式标准文档；具体数值、算法与报文字段须经密码学审计与原型验证后确定。
+  </footer>
+
+</div>
+</body>
+</html>

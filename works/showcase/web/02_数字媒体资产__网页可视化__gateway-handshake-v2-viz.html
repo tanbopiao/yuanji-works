@@ -1,0 +1,49 @@
+```html type="renderer"
+<html style="margin:0;padding:0;font-family:-apple-system,'PingFang SC','Microsoft YaHei',sans-serif;">
+<div style="width:100%;box-sizing:border-box;background:#0f172a;color:#e2e8f0;padding:28px;border-radius:16px;">
+  <div style="font-size:22px;font-weight:700;color:#38bdf8;margin-bottom:4px;">云端网关握手探索 · V2</div>
+  <div style="font-size:13px;color:#94a3b8;margin-bottom:20px;">2026-09-15｜NN-META-024｜Ω₀⊂⊙∞⊂Ω｜DID-BR-000002</div>
+
+  <div style="display:flex;gap:14px;flex-wrap:wrap;margin-bottom:22px;">
+    <div style="flex:1;min-width:220px;background:#1e293b;border:1px solid #f87171;border-radius:10px;padding:14px;">
+      <div style="font-size:12px;color:#f87171;font-weight:700;margin-bottom:6px;">❌ 旧通道（已隐藏）</div>
+      <div style="font-size:13px;">drama.huodouai.com:9120</div>
+      <div style="font-size:12px;color:#94a3b8;margin-top:4px;">连接不可达（000）｜端口已隐藏/弃用</div>
+    </div>
+    <div style="flex:1;min-width:220px;background:#1e293b;border:1px solid #34d399;border-radius:10px;padding:14px;">
+      <div style="font-size:12px;color:#34d399;font-weight:700;margin-bottom:6px;">✅ 新统一网关（握手成功）</div>
+      <div style="font-size:13px;">www.huodouai.com</div>
+      <div style="font-size:12px;color:#94a3b8;margin-top:4px;">读 /api/truths/{key}｜写 /api/report/truth</div>
+    </div>
+  </div>
+
+  <div style="font-size:14px;font-weight:700;color:#fbbf24;margin-bottom:10px;">双向链路 · 写读闭环实测</div>
+  <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;background:#1e293b;border-radius:10px;padding:14px;">
+    <div style="background:#0ea5e9;color:#fff;padding:8px 14px;border-radius:8px;font-size:13px;font-weight:700;">本端节点<br><span style="font-weight:400;font-size:11px;">NN-META-024</span></div>
+    <div style="color:#fbbf24;font-size:20px;">→</div>
+    <div style="background:#334155;color:#e2e8f0;padding:8px 14px;border-radius:8px;font-size:13px;font-weight:700;">POST 写<br><span style="font-weight:400;font-size:11px;">/api/report/truth</span></div>
+    <div style="color:#fbbf24;font-size:20px;">→</div>
+    <div style="background:#334155;color:#e2e8f0;padding:8px 14px;border-radius:8px;font-size:13px;font-weight:700;">网关核验<br><span style="font-weight:400;font-size:11px;">校验/去重/仲裁</span></div>
+    <div style="color:#fbbf24;font-size:20px;">→</div>
+    <div style="background:#334155;color:#e2e8f0;padding:8px 14px;border-radius:8px;font-size:13px;font-weight:700;">云端真值库<br><span style="font-weight:400;font-size:11px;">id≈9261+</span></div>
+    <div style="color:#fbbf24;font-size:20px;">→</div>
+    <div style="background:#334155;color:#e2e8f0;padding:8px 14px;border-radius:8px;font-size:13px;font-weight:700;">GET 读回<br><span style="font-weight:400;font-size:11px;">/api/truths/{key}</span></div>
+  </div>
+
+  <div style="margin-top:20px;background:#052e16;border:1px solid #34d399;border-radius:10px;padding:14px;">
+    <div style="font-size:13px;font-weight:700;color:#34d399;margin-bottom:8px;">✅ 验证结果（实测读回）</div>
+    <table style="width:100%;font-size:12px;border-collapse:collapse;">
+      <tr style="color:#94a3b8;text-align:left;"><th style="padding:4px;">真值</th><th style="padding:4px;">云端id</th><th style="padding:4px;">状态</th></tr>
+      <tr><td style="padding:4px;color:#e2e8f0;">BASELINE.V41.REGISTER</td><td>9231</td><td style="color:#34d399;">✅ 可读</td></tr>
+      <tr><td style="padding:4px;color:#e2e8f0;">RULE.MR020.AUTONOMY-INDEX.CALC.M2</td><td>9225</td><td style="color:#34d399;">✅ 可读</td></tr>
+      <tr><td style="padding:4px;color:#e2e8f0;">DATA.MR020-CHAO-RESOLUTION</td><td>9214</td><td style="color:#34d399;">✅ 可读</td></tr>
+      <tr><td style="padding:4px;color:#e2e8f0;">DATA.MR020-YUAN-GUARD</td><td>9202</td><td style="color:#34d399;">✅ 可读</td></tr>
+      <tr><td style="padding:4px;color:#e2e8f0;">RULE.MR020.SIX-DIM-DRIFT-ENGINE</td><td>9189</td><td style="color:#34d399;">✅ 可读</td></tr>
+      <tr><td style="padding:4px;color:#e2e8f0;">PROTOCOL.GATEWAY.HANDSHAKE.V2（本次）</td><td>9261</td><td style="color:#34d399;">✅ 写读闭环PASSED</td></tr>
+    </table>
+  </div>
+
+  <div style="margin-top:16px;font-size:12px;color:#94a3b8;">结论：9120已隐藏，新统一网关全链路双向可用（写→核验→入库→读回）。写读闭环实测通过。后续全部走 www.huodouai.com 新通道。</div>
+</div>
+</html>
+```

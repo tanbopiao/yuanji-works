@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ZONGYUAN-ROOT 飞书协同面板</title>
+<script src="https://cdn.jsdelivr.net/npm/echarts@5.4.3/dist/echarts.min.js"></script>
+<style>
+* { margin:0; padding:0; box-sizing:border-box; }
+body { background:#0a0a0f; color:#e8dcc4; font-family:'PingFang SC','Microsoft YaHei',sans-serif; min-height:100vh;
+  background-image: radial-gradient(ellipse at 80% 0%,rgba(212,175,55,0.08) 0%,transparent 50%), radial-gradient(ellipse at 20% 100%,rgba(56,189,248,0.05) 0%,transparent 50%); }
+.header { background:linear-gradient(135deg,#1a1520,#0d0d14); border-bottom:1px solid rgba(212,175,55,0.3); padding:20px 40px; display:flex; justify-content:space-between; align-items:center; }
+.header h1 { font-size:22px; font-weight:600; background:linear-gradient(90deg,#d4af37,#f0e68c,#d4af37); -webkit-background-clip:text; -webkit-text-fill-color:transparent; letter-spacing:2px; }
+.header .meta { text-align:right; font-size:12px; color:#8a7d5c; line-height:1.8; }
+.header .meta .did { color:#d4af37; }
+.container { padding:24px 40px; max-width:1600px; margin:0 auto; }
+.status-banner { display:flex; gap:16px; margin-bottom:24px; flex-wrap:wrap; }
+.status-card { flex:1; min-width:150px; background:linear-gradient(135deg,rgba(26,21,32,0.9),rgba(13,13,20,0.9)); border:1px solid rgba(212,175,55,0.2); border-radius:8px; padding:18px 24px; position:relative; overflow:hidden; }
+.status-card::before { content:''; position:absolute; top:0; left:0; width:3px; height:100%; background:linear-gradient(180deg,#d4af37,transparent); }
+.status-card .label { font-size:12px; color:#8a7d5c; margin-bottom:6px; letter-spacing:1px; }
+.status-card .value { font-size:28px; font-weight:700; color:#d4af37; }
+.status-card .value.green { color:#4ade80; }
+.status-card .value.blue { color:#38bdf8; }
+.status-card .sub { font-size:11px; color:#6b5f44; margin-top:4px; }
+.grid { display:grid; grid-template-columns:1fr 1fr; gap:20px; margin-bottom:24px; }
+.panel { background:linear-gradient(135deg,rgba(26,21,32,0.85),rgba(13,13,20,0.85)); border:1px solid rgba(212,175,55,0.15); border-radius:10px; padding:20px; }
+.panel-title { font-size:14px; color:#d4af37; margin-bottom:16px; padding-bottom:10px; border-bottom:1px solid rgba(212,175,55,0.1); display:flex; justify-content:space-between; align-items:center; }
+.panel-title .badge { font-size:10px; background:rgba(74,222,128,0.15); color:#4ade80; padding:2px 8px; border-radius:4px; border:1px solid rgba(74,222,128,0.3); }
+.chart { width:100%; height:280px; }
+.capability-card { background:rgba(26,21,32,0.6); border:1px solid rgba(212,175,55,0.15); border-radius:8px; padding:16px; }
+.capability-card .c-icon { font-size:28px; }
+.capability-card .c-name { font-size:14px; color:#d4af37; font-weight:600; margin-top:6px; }
+.capability-card .c-status { font-size:11px; color:#4ade80; margin-top:4px; }
+.capability-card .c-detail { font-size:11px; color:#6b5f44; margin-top:6px; line-height:1.6; }
+.log-table { width:100%; font-size:11px; border-collapse:collapse; }
+.log-table th { text-align:left; color:#8a7d5c; padding:6px 8px; border-bottom:1px solid rgba(212,175,55,0.15); font-weight:normal; }
+.log-table td { padding:6px 8px; border-bottom:1px solid rgba(212,175,55,0.05); color:#b8a678; font-family:monospace; }
+.log-table .endpoint { color:#d4af37; }
+.kpi-grid { display:grid; grid-template-columns:1fr 1fr; gap:12px; }
+.kpi-card { background:rgba(26,21,32,0.6); border:1px solid rgba(212,175,55,0.12); border-radius:8px; padding:14px; }
+.kpi-card .kpi-label { font-size:11px; color:#8a7d5c; }
+.kpi-card .kpi-val { font-size:22px; font-weight:700; color:#d4af37; margin-top:4px; }
+.kpi-card .kpi-val.green { color:#4ade80; }
+.kpi-card .kpi-val.blue { color:#38bdf8; }
+.kpi-card .kpi-sub { font-size:10px; color:#6b5f44; margin-top:3px; }
+.footer { text-align:center; padding:20px; font-size:11px; color:#4a4230; border-top:1px solid rgba(212,175,55,0.1); margin-top:20px; }
+.footer .anchor { color:#d4af37; letter-spacing:2px; }
+@media (max-width:1000px) { .grid { grid-template-columns:1fr; } .kpi-grid { grid-template-columns:1fr; } }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <h1>🤖 ZONGYUAN-ROOT 飞书协同面板</h1>
+  <div class="meta">
+    <div>飞书API统一网关 | Phase1三大能力 | 快照 2026-09-09</div>
+    <div class="did">DID-BR-000002 | Ω₀⊂⊙∞⊂Ω</div>
+  </div>
+</div>
+
+<div class="container">
+
+  <!-- 状态横幅 -->
+  <div class="status-banner">
+    <div class="status-card"><div class="label">网关调用</div><div class="value">52</div><div class="sub">累计API调用</div></div>
+    <div class="status-card"><div class="label">成功率</div><div class="value green">82.7%</div><div class="sub">9次错误 / 43次成功</div></div>
+    <div class="status-card"><div class="label">消息推送</div><div class="value blue">13</div><div class="sub">机器人卡片+文本</div></div>
+    <div class="status-card"><div class="label">Base写入</div><div class="value">8</div><div class="sub">多维表格记录</div></div>
+    <div class="status-card"><div class="label">令牌状态</div><div class="value green">VALID</div><div class="sub">tenant_token 自动刷新</div></div>
+  </div>
+
+  <!-- 三大能力 -->
+  <div class="grid">
+    <div class="panel">
+      <div class="panel-title">📢 三大能力状态 <span class="badge">Phase1已验证</span></div>
+      <div class="grid" style="grid-template-columns:1fr;gap:12px;margin-bottom:0;">
+        <div class="capability-card">
+          <div class="c-icon">📢</div>
+          <div class="c-name">机器人推送</div>
+          <div class="c-status">● ACTIVE · 已验证</div>
+          <div class="c-detail">chat_id方式推送 · 消息卡片+按钮 · 已推送：巡检报告/资产中心/治理总览/短剧产线/指挥中心/实时资源</div>
+        </div>
+        <div class="capability-card">
+          <div class="c-icon">📋</div>
+          <div class="c-name">任务同步</div>
+          <div class="c-status">● ACTIVE · 清单已建</div>
+          <div class="c-detail">任务清单"ZONGYUAN-ROOT 内核任务" · guid: 93959ece · 内核待办→飞书任务双向同步</div>
+        </div>
+        <div class="capability-card">
+          <div class="c-icon">📊</div>
+          <div class="c-name">多维表格</div>
+          <div class="c-status">● ACTIVE · 3表已建</div>
+          <div class="c-detail">"ZONGYUAN-ROOT 内核监控仪表盘" · 内存监控/资产台账/巡检记录 · 每日巡检自动写入</div>
+        </div>
+      </div>
+    </div>
+    <div class="panel">
+      <div class="panel-title">📊 网关调用分析 <span class="badge">13类端点</span></div>
+      <div id="callChart" class="chart"></div>
+    </div>
+  </div>
+
+  <!-- Base表状态 -->
+  <div class="grid">
+    <div class="panel">
+      <div class="panel-title">🗂️ 多维表格数据表 <span class="badge">3张</span></div>
+      <table class="log-table">
+        <thead><tr><th>数据表</th><th>记录数</th><th>用途</th><th>写入方式</th></tr></thead>
+        <tbody>
+          <tr><td class="endpoint">内存监控</td><td>1</td><td>内存使用率趋势记录</td><td>API写入</td></tr>
+          <tr><td class="endpoint">资产台账</td><td>1</td><td>锁档资产索引</td><td>API写入</td></tr>
+          <tr><td class="endpoint">巡检记录</td><td>1</td><td>每日巡检结论</td><td>定时任务自动</td></tr>
+        </tbody>
+      </table>
+      <div style="margin-top:14px;padding:12px;background:rgba(74,222,128,0.05);border:1px solid rgba(74,222,128,0.15);border-radius:6px;">
+        <div style="font-size:11px;color:#4ade80;">✅ 每日8:00自动写入巡检记录 | 实时监控每10秒刷新</div>
+      </div>
+    </div>
+    <div class="panel">
+      <div class="panel-title">🛡️ 网关运行KPI <span class="badge">健康</span></div>
+      <div class="kpi-grid">
+        <div class="kpi-card"><div class="kpi-label">网关版本</div><div class="kpi-val blue">1.0.0</div><div class="kpi-sub">mode: app</div></div>
+        <div class="kpi-card"><div class="kpi-label">令牌有效</div><div class="kpi-val green">VALID</div><div class="kpi-sub">tenant_token 7200s刷新</div></div>
+        <div class="kpi-card"><div class="kpi-label">消息推送</div><div class="kpi-val">13</div><div class="kpi-sub">交互卡片+文本</div></div>
+        <div class="kpi-card"><div class="kpi-label">机器人</div><div class="kpi-val blue">ACTIVE</div><div class="kpi-sub">🔐ZONGYUAN-ROOT的智能助手</div></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 最近调用 -->
+  <div class="panel">
+    <div class="panel-title">📜 最近网关调用 <span class="badge">日志</span></div>
+    <table class="log-table">
+      <thead><tr><th>时间</th><th>方法</th><th>端点</th><th>状态</th></tr></thead>
+      <tbody>
+        <tr><td>12:50:49</td><td>GET</td><td class="endpoint">/health</td><td>200</td></tr>
+        <tr><td>12:49:25</td><td>POST</td><td class="endpoint">/feishu/im/v1/messages</td><td>200</td></tr>
+        <tr><td>12:49:49</td><td>GET</td><td class="endpoint">/health</td><td>200</td></tr>
+        <tr><td>12:48:49</td><td>GET</td><td class="endpoint">/health</td><td>200</td></tr>
+        <tr><td>12:47:49</td><td>GET</td><td class="endpoint">/health</td><td>200</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+</div>
+
+<div class="footer">
+  <div class="anchor">Ω₀⊂⊙∞⊂Ω</div>
+  <div style="margin-top:6px;">ZONGYUAN-ROOT 元极恒一自治体系 | 飞书协同面板 | DID-BR-000002</div>
+  <div style="margin-top:4px;">网关8050 | 52调用 | 82.7%成功率 | Phase1三大能力 | 快照 2026-09-09</div>
+</div>
+
+<script>
+// 网关调用分析
+var callChart = echarts.init(document.getElementById('callChart'));
+callChart.setOption({
+  backgroundColor:'transparent',
+  tooltip:{trigger:'item',backgroundColor:'#1a1520',borderColor:'#d4af37',textStyle:{color:'#e8dcc4'}},
+  legend:{textStyle:{color:'#8a7d5c',fontSize:10}},
+  series:[{type:'pie',radius:['35%','70%'],center:['50%','50%'],
+    itemStyle:{borderRadius:4,borderColor:'#0a0a0f',borderWidth:2},
+    label:{show:false},
+    data:[
+      {value:13,name:'消息推送',itemStyle:{color:'#d4af37'}},
+      {value:8,name:'Base写入',itemStyle:{color:'#38bdf8'}},
+      {value:3,name:'文件上传',itemStyle:{color:'#fb923c'}},
+      {value:3,name:'任务操作',itemStyle:{color:'#a78bfa'}},
+      {value:2,name:'会话/联系人',itemStyle:{color:'#4ade80'}},
+      {value:1,name:'权限/鉴权',itemStyle:{color:'#f472b6'}}
+    ]}]
+});
+
+window.addEventListener('resize',function(){ callChart.resize(); });
+</script>
+</body>
+</html>

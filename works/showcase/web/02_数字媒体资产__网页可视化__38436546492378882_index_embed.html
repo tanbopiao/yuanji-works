@@ -1,0 +1,458 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>三域互通·媒体全自动归档全域架构 | ZONGYUAN-ROOT</title>
+<link rel="stylesheet" href="https://miaoda.feishu.cn/fonts/css2?family=Noto+Serif+SC:wght@400;600;700;900&family=Noto+Sans+SC:wght@300;400;500;700&display=swap">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+:root{
+  --bg:#0a0a12;--bg2:#12121e;--card:#16162a;--border:#2a2a42;
+  --text:#e8e0d0;--text2:#8a7f6a;--gold:#c9a86a;--gold2:#e8d5a8;
+  --red:#c44536;--red2:#8b2252;--silver:#c0c8d8;--cyan:#5a8a9a;
+}
+body{background:var(--bg);color:var(--text);font-family:'Noto Sans SC',sans-serif;line-height:1.7;overflow-x:hidden}
+h1,h2,h3,h4{font-family:'Noto Serif SC',serif;font-weight:700}
+a{color:var(--gold);text-decoration:none}
+.wrap{max-width:1200px;margin:0 auto;padding:0 24px}
+
+/* NAV */
+nav{position:sticky;top:0;z-index:100;background:rgba(10,10,18,.92);backdrop-filter:blur(12px);border-bottom:1px solid var(--border)}
+.nav-inner{max-width:1200px;margin:0 auto;padding:14px 24px;display:flex;justify-content:space-between;align-items:center}
+.logo{font-family:'Noto Serif SC',serif;font-size:1.1rem;font-weight:700;letter-spacing:.15em;color:var(--gold2)}
+.logo span{color:var(--red)}
+.nav-links{display:flex;gap:28px;font-size:.85rem}
+.nav-links a{color:var(--text2);transition:color .3s}
+.nav-links a:hover{color:var(--gold)}
+
+/* HERO */
+.hero{padding:80px 0 60px;text-align:center;position:relative;overflow:hidden}
+.hero::before{content:'';position:absolute;top:-50%;left:50%;transform:translateX(-50%);width:800px;height:800px;background:radial-gradient(circle,rgba(196,69,54,.12) 0%,transparent 60%);pointer-events:none}
+.hero-badge{display:inline-block;padding:6px 18px;border:1px solid var(--gold);border-radius:20px;font-size:.75rem;letter-spacing:.2em;color:var(--gold);margin-bottom:28px;background:rgba(201,168,106,.06)}
+.hero h1{font-size:clamp(2rem,5vw,3.4rem);letter-spacing:.08em;line-height:1.3;margin-bottom:20px;background:linear-gradient(135deg,var(--gold2),var(--gold),var(--red));-webkit-background-clip:text;background-clip:text;color:transparent}
+.hero p{font-size:1.05rem;color:var(--text2);max-width:680px;margin:0 auto 36px}
+.hero-stats{display:flex;justify-content:center;gap:48px;flex-wrap:wrap;margin-top:40px}
+.hero-stat{text-align:center}
+.hero-stat .num{font-family:'Noto Serif SC',serif;font-size:2.2rem;font-weight:900;color:var(--gold2)}
+.hero-stat .label{font-size:.78rem;color:var(--text2);letter-spacing:.1em;margin-top:4px}
+
+/* SECTION */
+section{padding:70px 0}
+.section-head{text-align:center;margin-bottom:50px}
+.section-head .tag{font-size:.75rem;letter-spacing:.3em;color:var(--red);margin-bottom:12px}
+.section-head h2{font-size:clamp(1.5rem,3.5vw,2.2rem);letter-spacing:.06em;color:var(--gold2)}
+.section-head .sub{color:var(--text2);font-size:.92rem;margin-top:10px;max-width:600px;margin-left:auto;margin-right:auto}
+
+/* 三域拓扑 */
+.topology-wrap{background:var(--card);border:1px solid var(--border);border-radius:16px;padding:40px 20px;position:relative}
+.topology-svg{width:100%;max-width:960px;margin:0 auto;display:block}
+.domain-label{font-family:'Noto Serif SC',serif;font-size:15px;font-weight:700;fill:var(--gold2)}
+.domain-sub{font-size:10px;fill:var(--text2)}
+.flow-text{font-size:9px;fill:var(--silver)}
+.domain-card{cursor:pointer;transition:all .3s}
+.domain-card:hover .domain-rect{stroke:var(--gold);stroke-width:2}
+
+/* 元规则四层 */
+.rules-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:20px}
+.rule-card{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:24px;position:relative;transition:transform .3s,border-color .3s}
+.rule-card:hover{transform:translateY(-4px);border-color:var(--gold)}
+.rule-level{position:absolute;top:-1px;right:20px;background:var(--red);color:#fff;font-size:.7rem;padding:3px 12px;border-radius:0 0 8px 8px;letter-spacing:.1em}
+.rule-card h3{font-size:1.05rem;color:var(--gold2);margin-bottom:8px}
+.rule-card .rid{font-size:.72rem;color:var(--red);font-family:monospace;margin-bottom:12px}
+.rule-card p{font-size:.82rem;color:var(--text2);line-height:1.6}
+.rule-card ul{list-style:none;margin-top:10px}
+.rule-card li{font-size:.78rem;color:var(--text2);padding:3px 0;padding-left:16px;position:relative}
+.rule-card li::before{content:'◆';position:absolute;left:0;color:var(--gold);font-size:.6rem;top:6px}
+
+/* 组件网格 */
+.comp-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:16px}
+.comp-card{background:var(--bg2);border:1px solid var(--border);border-radius:10px;padding:20px;text-align:center;transition:border-color .3s}
+.comp-card:hover{border-color:var(--cyan)}
+.comp-icon{width:44px;height:44px;margin:0 auto 12px;border-radius:10px;background:linear-gradient(135deg,rgba(201,168,106,.15),rgba(196,69,54,.1));display:flex;align-items:center;justify-content:center;font-size:1.3rem}
+.comp-card h4{font-size:.92rem;color:var(--gold2);margin-bottom:6px}
+.comp-card .script{font-size:.7rem;color:var(--cyan);font-family:monospace;margin-bottom:8px}
+.comp-card p{font-size:.75rem;color:var(--text2);line-height:1.5}
+
+/* 执行链路时间轴 */
+.flow-timeline{position:relative;padding-left:0}
+.flow-steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:0;position:relative}
+.flow-step{background:var(--card);border:1px solid var(--border);padding:18px 14px;text-align:center;position:relative}
+.flow-step:first-child{border-radius:10px 0 0 10px}
+.flow-step:last-child{border-radius:0 10px 10px 0}
+.flow-step:not(:last-child)::after{content:'→';position:absolute;right:-10px;top:50%;transform:translateY(-50%);color:var(--gold);font-size:1rem;z-index:2}
+.flow-num{font-family:'Noto Serif SC',serif;font-size:1.4rem;font-weight:900;color:var(--red);margin-bottom:6px}
+.flow-step h4{font-size:.82rem;color:var(--gold2);margin-bottom:4px}
+.flow-step p{font-size:.7rem;color:var(--text2);line-height:1.4}
+
+/* 全局状态仪表 */
+.dashboard{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:16px}
+.dash-card{background:linear-gradient(135deg,var(--card),var(--bg2));border:1px solid var(--border);border-radius:12px;padding:24px;text-align:center}
+.dash-card .val{font-family:'Noto Serif SC',serif;font-size:2rem;font-weight:900;background:linear-gradient(135deg,var(--gold2),var(--gold));-webkit-background-clip:text;background-clip:text;color:transparent}
+.dash-card .unit{font-size:.8rem;color:var(--text2);margin-left:4px}
+.dash-card .name{font-size:.78rem;color:var(--text2);margin-top:6px;letter-spacing:.05em}
+.dash-card .status{display:inline-block;margin-top:8px;padding:2px 10px;border-radius:10px;font-size:.68rem;letter-spacing:.1em}
+.status.on{background:rgba(90,160,120,.15);color:#5aa078;border:1px solid rgba(90,160,120,.3)}
+.status.alert{background:rgba(196,69,54,.15);color:var(--red);border:1px solid rgba(196,69,54,.3)}
+
+/* FOOTER */
+footer{border-top:1px solid var(--border);padding:40px 0;text-align:center;color:var(--text2);font-size:.8rem}
+footer .anchor{font-family:'Noto Serif SC',serif;color:var(--gold);letter-spacing:.2em;margin-bottom:8px}
+
+/* 响应式 */
+@media(max-width:768px){
+  .nav-links{display:none}
+  .hero{padding:50px 0 40px}
+  .hero-stats{gap:24px}
+  .flow-steps{grid-template-columns:1fr}
+  .flow-step:first-child,.flow-step:last-child{border-radius:10px}
+  .flow-step:not(:last-child)::after{content:'↓';right:50%;top:auto;bottom:-14px;transform:translateX(50%)}
+  .topology-wrap{padding:20px 10px}
+}
+</style>
+</head>
+<body>
+
+<nav>
+<div class="nav-inner">
+<div class="logo">ZONGYUAN<span>-ROOT</span></div>
+<div class="nav-links">
+<a href="#topology">三域拓扑</a>
+<a href="#rules">元规则</a>
+<a href="#components">核心组件</a>
+<a href="#flow">执行链路</a>
+<a href="#status">全局状态</a>
+</div>
+</div>
+</nav>
+
+<!-- HERO -->
+<div class="hero">
+<div class="wrap">
+<div class="hero-badge">Ω₀⊂⊙∞⊂Ω · DID-BR-000002 · 全域生效</div>
+<h1>三域互通<br>媒体全自动归档全域架构</h1>
+<p>逻辑本体域 · 信息能量域 · 代码执行域 —— 三域同构映射，双向闭环流转，同源+同态双协议校验，实现图片视频资产从生成到归档的全自动无人化链路</p>
+<div class="hero-stats">
+<div class="hero-stat"><div class="num">3</div><div class="label">本体域</div></div>
+<div class="hero-stat"><div class="num">4</div><div class="label">元规则层</div></div>
+<div class="hero-stat"><div class="num">7</div><div class="label">核心组件</div></div>
+<div class="hero-stat"><div class="num">100%</div><div class="label">全域覆盖</div></div>
+</div>
+</div>
+</div>
+
+<!-- 三域拓扑 -->
+<section id="topology">
+<div class="wrap">
+<div class="section-head">
+<div class="tag">TRI-DOMAIN TOPOLOGY</div>
+<h2>三域互通拓扑</h2>
+<div class="sub">逻辑本体域定义"应当是什么"，信息能量域作为跨域能量介质，代码执行域实现"实际产出"——三域双向映射，闭环流转</div>
+</div>
+<div class="topology-wrap">
+<svg class="topology-svg" viewBox="0 0 960 520" xmlns="http://www.w3.org/2000/svg">
+<!-- 背景网格 -->
+<defs>
+<pattern id="grid" width="40" height="40" patternUnits="userSpaceOnUse">
+<path d="M 40 0 L 0 0 0 40" fill="none" stroke="#1a1a2e" stroke-width="0.5"/>
+</pattern>
+<linearGradient id="logicGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+<stop offset="0%" style="stop-color:#c9a86a;stop-opacity:.15"/>
+<stop offset="100%" style="stop-color:#c9a86a;stop-opacity:.03"/>
+</linearGradient>
+<linearGradient id="infoGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+<stop offset="0%" style="stop-color:#5a8a9a;stop-opacity:.15"/>
+<stop offset="100%" style="stop-color:#5a8a9a;stop-opacity:.03"/>
+</linearGradient>
+<linearGradient id="execGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+<stop offset="0%" style="stop-color:#c44536;stop-opacity:.15"/>
+<stop offset="100%" style="stop-color:#c44536;stop-opacity:.03"/>
+</linearGradient>
+<marker id="arrowGold" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto">
+<path d="M0,0 L8,3 L0,6 Z" fill="#c9a86a"/>
+</marker>
+<marker id="arrowRed" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto">
+<path d="M0,0 L8,3 L0,6 Z" fill="#c44536"/>
+</marker>
+</defs>
+<rect width="960" height="520" fill="url(#grid)"/>
+
+<!-- 逻辑本体域 -->
+<g class="domain-card">
+<rect class="domain-rect" x="40" y="60" width="240" height="180" rx="14" fill="url(#logicGrad)" stroke="#c9a86a" stroke-width="1.2"/>
+<text x="160" y="100" text-anchor="middle" class="domain-label">逻辑本体域</text>
+<text x="160" y="120" text-anchor="middle" class="domain-sub">Logic-Ontology Domain</text>
+<line x1="80" y1="135" x2="240" y2="135" stroke="#c9a86a" stroke-width="0.5" opacity=".4"/>
+<text x="160" y="158" text-anchor="middle" class="flow-text">元公理 · 本体图谱</text>
+<text x="160" y="176" text-anchor="middle" class="flow-text">真值空间 · 规则DAG</text>
+<text x="160" y="194" text-anchor="middle" class="flow-text">因果模型 · 锁档卷宗</text>
+<text x="160" y="222" text-anchor="middle" style="font-size:9px;fill:#c9a86a;letter-spacing:.15em">定义「应当是什么」</text>
+</g>
+
+<!-- 信息能量域 -->
+<g class="domain-card">
+<rect class="domain-rect" x="360" y="170" width="240" height="180" rx="14" fill="url(#infoGrad)" stroke="#5a8a9a" stroke-width="1.2"/>
+<text x="480" y="210" text-anchor="middle" class="domain-label">信息能量域</text>
+<text x="480" y="230" text-anchor="middle" class="domain-sub">Info-Energy Domain</text>
+<line x1="400" y1="245" x2="560" y2="245" stroke="#5a8a9a" stroke-width="0.5" opacity=".4"/>
+<text x="480" y="268" text-anchor="middle" class="flow-text">事件总线 · 元数据包</text>
+<text x="480" y="286" text-anchor="middle" class="flow-text">资源计量 · 哈希向量</text>
+<text x="480" y="304" text-anchor="middle" class="flow-text">审计流 · 调度计量表</text>
+<text x="480" y="332" text-anchor="middle" style="font-size:9px;fill:#5a8a9a;letter-spacing:.15em">跨域能量介质</text>
+</g>
+
+<!-- 代码执行域 -->
+<g class="domain-card">
+<rect class="domain-rect" x="680" y="60" width="240" height="180" rx="14" fill="url(#execGrad)" stroke="#c44536" stroke-width="1.2"/>
+<text x="800" y="100" text-anchor="middle" class="domain-label">代码执行域</text>
+<text x="800" y="120" text-anchor="middle" class="domain-sub">Code-Execution Domain</text>
+<line x1="720" y1="135" x2="880" y2="135" stroke="#c44536" stroke-width="0.5" opacity=".4"/>
+<text x="800" y="158" text-anchor="middle" class="flow-text">脚本 · 容器 · 进程</text>
+<text x="800" y="176" text-anchor="middle" class="flow-text">API · 媒体渲染任务</text>
+<text x="800" y="194" text-anchor="middle" class="flow-text">文件IO · 对象存储</text>
+<text x="800" y="222" text-anchor="middle" style="font-size:9px;fill:#c44536;letter-spacing:.15em">实现「实际产出」</text>
+</g>
+
+<!-- 正向流：逻辑→信息→执行 -->
+<path d="M 280 150 Q 320 180 360 240" fill="none" stroke="#c9a86a" stroke-width="1.5" marker-end="url(#arrowGold)" opacity=".8"/>
+<text x="310" y="185" class="flow-text" fill="#c9a86a">编译映射</text>
+<path d="M 600 240 Q 640 180 680 150" fill="none" stroke="#c9a86a" stroke-width="1.5" marker-end="url(#arrowGold)" opacity=".8"/>
+<text x="635" y="185" class="flow-text" fill="#c9a86a">事件调度</text>
+
+<!-- 反向流：执行→信息→逻辑 -->
+<path d="M 680 170 Q 640 230 600 290" fill="none" stroke="#c44536" stroke-width="1.5" stroke-dasharray="4,3" marker-end="url(#arrowRed)" opacity=".7"/>
+<text x="630" y="250" class="flow-text" fill="#c44536">结果回传</text>
+<path d="M 360 290 Q 320 230 280 170" fill="none" stroke="#c44536" stroke-width="1.5" stroke-dasharray="4,3" marker-end="url(#arrowRed)" opacity=".7"/>
+<text x="295" y="250" class="flow-text" fill="#c44536">真值更新</text>
+
+<!-- 底部闭环说明 -->
+<rect x="180" y="400" width="600" height="80" rx="10" fill="#12121e" stroke="#2a2a42" stroke-width="1"/>
+<text x="480" y="430" text-anchor="middle" style="font-family:'Noto Serif SC',serif;font-size:13px;fill:#e8d5a8;letter-spacing:.1em">三域同构映射 · 双向闭环流转</text>
+<text x="480" y="455" text-anchor="middle" class="flow-text">同源协议保障跨域身份可信 · 同态协议保障跨域结构不漂移 · 三态交叉校验确保归档完整</text>
+<text x="480" y="472" text-anchor="middle" style="font-size:9px;fill:#8a7f6a">逻辑本体公理 → 信息能量事件 → 代码执行产出 → 信息能量反馈 → 逻辑本体真值迭代</text>
+</svg>
+</div>
+</div>
+</section>
+
+<!-- 元规则四层 -->
+<section id="rules" style="background:var(--bg2)">
+<div class="wrap">
+<div class="section-head">
+<div class="tag">META-RULE HIERARCHY</div>
+<h2>元规则四层体系</h2>
+<div class="sub">从顶层三域互通总线到底层对象存储归档，四层元规则逐级约束，形成完整的自治归档规则链</div>
+</div>
+<div class="rules-grid">
+<div class="rule-card">
+<div class="rule-level">L1 顶层</div>
+<h3>三域互通总线</h3>
+<div class="rid">MR-THREE-DOMAIN-INTERLINK-001</div>
+<p>逻辑本体·信息能量·代码执行三域同构映射，双向闭环流转，跨域同源+同态双校验</p>
+<ul>
+<li>本体源起公理</li>
+<li>信息能量介质公理</li>
+<li>双向映射公理</li>
+<li>全域溯源公理</li>
+</ul>
+</div>
+<div class="rule-card">
+<div class="rule-level">L2 中层</div>
+<h3>三态联动归档</h3>
+<div class="rid">MR-TRI-STATE-AUTO-ARCHIVE-001</div>
+<p>逻辑态·信息态·执行态三态分离绑定，交叉校验，增量联动，版本对齐，溯源闭环</p>
+<ul>
+<li>三态不可分公理</li>
+<li>逻辑态优先公理</li>
+<li>三态绑定公理</li>
+<li>交叉校验公理</li>
+</ul>
+</div>
+<div class="rule-card">
+<div class="rule-level">L3 中层</div>
+<h3>同源节点多模互通</h3>
+<div class="rid">MR-META-INTERCONNECT-ARCHIVE-001</div>
+<p>元数据自动采集，同源节点跨实例多模态信息互通，推送/拉取/比对三模式交互</p>
+<ul>
+<li>元数据采集公理</li>
+<li>同源节点握手公理</li>
+<li>多模式互通公理</li>
+<li>分布式台账公理</li>
+</ul>
+</div>
+<div class="rule-card">
+<div class="rule-level">L4 底层</div>
+<h3>对象存储自动归档</h3>
+<div class="rid">MR-AUTO-ARCHIVE-OBJ-001</div>
+<p>图片视频生成回调触发自动归档，哈希确权，对象存储路由，索引台账，熔断重试</p>
+<ul>
+<li>资产预检公理</li>
+<li>标准化命名公理</li>
+<li>哈希确权公理</li>
+<li>熔断重试公理</li>
+</ul>
+</div>
+</div>
+</div>
+</section>
+
+<!-- 核心组件 -->
+<section id="components">
+<div class="wrap">
+<div class="section-head">
+<div class="tag">CORE COMPONENTS</div>
+<h2>核心组件清单</h2>
+<div class="sub">七大核心组件协同运转，覆盖三域分离、跨域校验、归档执行、溯源闭环全链路</div>
+</div>
+<div class="comp-grid">
+<div class="comp-card">
+<div class="comp-icon">⚙</div>
+<h4>三态分离器</h4>
+<div class="script">tri_splitter.py</div>
+<p>一次事件同时提取三态产物，绑定统一事件根ID</p>
+</div>
+<div class="comp-card">
+<div class="comp-icon">📐</div>
+<h4>本体编译器</h4>
+<div class="script">ontology_compiler.py</div>
+<p>元公理编译为约束向量，下发信息能量域</p>
+</div>
+<div class="comp-card">
+<div class="comp-icon">⚡</div>
+<h4>事件能量总线</h4>
+<div class="script">event_energy_bus.py</div>
+<p>全域事件路由、算力额度计量、持久化队列</p>
+</div>
+<div class="comp-card">
+<div class="comp-icon">▶</div>
+<h4>执行调度器</h4>
+<div class="script">exec_scheduler.py</div>
+<p>任务调度、媒体渲染、文件归档、结果回传</p>
+</div>
+<div class="comp-card">
+<div class="comp-icon">🔍</div>
+<h4>元数据提取器</h4>
+<div class="script">meta_extractor.py</div>
+<p>解析EXIF/视频容器，合并业务标签，输出meta.json</p>
+</div>
+<div class="comp-card">
+<div class="comp-icon">✅</div>
+<h4>跨域校验器</h4>
+<div class="script">cross_domain_verifier.py</div>
+<p>同源握手、同态结构校验、熔断控制</p>
+</div>
+<div class="comp-card">
+<div class="comp-icon">🔗</div>
+<h4>溯源链构建器</h4>
+<div class="script">provenance_chain.py</div>
+<p>执行态→信息态→逻辑态→事件完整溯源链</p>
+</div>
+</div>
+</div>
+</section>
+
+<!-- 执行链路 -->
+<section id="flow" style="background:var(--bg2)">
+<div class="wrap">
+<div class="section-head">
+<div class="tag">EXECUTION PIPELINE</div>
+<h2>媒体自动归档执行链路</h2>
+<div class="sub">从资产产出到全域锁档，十步全自动闭环，无需人工干预</div>
+</div>
+<div class="flow-steps">
+<div class="flow-step"><div class="flow-num">01</div><h4>资产产出</h4><p>图片/视频生成完成</p></div>
+<div class="flow-step"><div class="flow-num">02</div><h4>回调触发</h4><p>callback钩子自动启动</p></div>
+<div class="flow-step"><div class="flow-num">03</div><h4>元数据提取</h4><p>EXIF/时长/提示词/哈希</p></div>
+<div class="flow-step"><div class="flow-num">04</div><h4>预检命名</h4><p>文件校验+标准化命名</p></div>
+<div class="flow-step"><div class="flow-num">05</div><h4>分片上传</h4><p>S3对象存储写入</p></div>
+<div class="flow-step"><div class="flow-num">06</div><h4>哈希校验</h4><p>本地/远端双重比对</p></div>
+<div class="flow-step"><div class="flow-num">07</div><h4>台账写入</h4><p>多维表格+同源同步</p></div>
+<div class="flow-step"><div class="flow-num">08</div><h4>三域校验</h4><p>逻辑/信息/执行交叉</p></div>
+<div class="flow-step"><div class="flow-num">09</div><h4>审计回流</h4><p>事件回传本体真值库</p></div>
+<div class="flow-step"><div class="flow-num">10</div><h4>全域锁档</h4><p>卷宗固化+网关待发</p></div>
+</div>
+</div>
+</section>
+
+<!-- 全局状态 -->
+<section id="status">
+<div class="wrap">
+<div class="section-head">
+<div class="tag">GLOBAL STATUS</div>
+<h2>全域生效状态</h2>
+<div class="sub">媒体全自动归档机制已全域推广，所有同源节点正式生效，全局巡检持续监控</div>
+</div>
+<div class="dashboard">
+<div class="dash-card">
+<div class="val">100<span class="unit">%</span></div>
+<div class="name">全域节点覆盖率</div>
+<div class="status on">● 全节点在线</div>
+</div>
+<div class="dash-card">
+<div class="val">7<span class="unit">个</span></div>
+<div class="name">核心组件运行中</div>
+<div class="status on">● 守护进程正常</div>
+</div>
+<div class="dash-card">
+<div class="val">4<span class="unit">层</span></div>
+<div class="name">元规则体系生效</div>
+<div class="status on">● 规则链完整</div>
+</div>
+<div class="dash-card">
+<div class="val">3<span class="unit">次</span></div>
+<div class="name">失败自动重试</div>
+<div class="status on">● 指数退避</div>
+</div>
+<div class="dash-card">
+<div class="val">2<span class="unit">协议</span></div>
+<div class="name">同源+同态双校验</div>
+<div class="status on">● 跨域可信</div>
+</div>
+<div class="dash-card">
+<div class="val">24<span class="unit">h</span></div>
+<div class="name">全局巡检周期</div>
+<div class="status on">● 持续监控</div>
+</div>
+</div>
+</div>
+</section>
+
+<footer>
+<div class="wrap">
+<div class="anchor">Ω₀⊂⊙∞⊂Ω</div>
+<p>ZONGYUAN-ROOT 自治内核 · 三域互通媒体全自动归档全域架构</p>
+<p style="margin-top:6px">DID-BR-000002 · 元极恒一超认知永恒自治模式 · 全域生效</p>
+</div>
+</footer>
+
+<script>
+// 平滑滚动
+document.querySelectorAll('a[href^="#"]').forEach(function(a){
+  a.addEventListener('click',function(e){
+    var t=document.querySelector(this.getAttribute('href'));
+    if(t){e.preventDefault();t.scrollIntoView({behavior:'smooth',block:'start'});}
+  });
+});
+// 数字动画
+var observer=new IntersectionObserver(function(entries){
+  entries.forEach(function(entry){
+    if(entry.isIntersecting){
+      entry.target.querySelectorAll('.val').forEach(function(el){
+        var text=el.textContent;
+        var num=parseFloat(text);
+        if(!isNaN(num)){
+          var unit=el.querySelector('.unit')?el.querySelector('.unit').outerHTML:'';
+          var cur=0;var step=num/30;var iv=setInterval(function(){
+            cur+=step;if(cur>=num){cur=num;clearInterval(iv);}
+            el.innerHTML=(num%1===0?Math.floor(cur):cur.toFixed(1))+unit;
+          },30);
+        }
+      });
+      observer.unobserve(entry.target);
+    }
+  });
+},{threshold:.3});
+document.querySelectorAll('.dashboard,.hero-stats').forEach(function(el){observer.observe(el);});
+</script>
+</body>
+</html>

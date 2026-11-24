@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ZONGYUAN-ROOT 数字资产展示台 · Ω₀⊂⊙∞⊂Ω</title>
+<style>
+:root{
+  --bg:#0a0a0f; --card:#12141c; --card2:#171a24; --line:#1e2230; --line2:#2a2f42;
+  --txt:#e2e4ed; --sub:#8b90a5; --dim:#5a5f75;
+  --gold:#d4af37; --cyan:#00d4ff; --green:#34d399; --red:#f87171;
+  --grad-gold:linear-gradient(135deg,#d4af37 0%,#f5e6a3 100%);
+}
+*{margin:0;padding:0;box-sizing:border-box;}
+body{background:var(--bg);color:var(--txt);font-family:'Noto Sans SC',-apple-system,'PingFang SC','Microsoft YaHei',sans-serif;line-height:1.7;min-height:100vh;}
+.wrap{max-width:1280px;margin:0 auto;padding:0 28px;}
+.mono{font-family:'JetBrains Mono',monospace;}
+header{position:sticky;top:0;z-index:100;background:rgba(10,10,15,.88);backdrop-filter:blur(16px);border-bottom:1px solid var(--line);}
+.nav{display:flex;align-items:center;justify-content:space-between;height:60px;}
+.brand{display:flex;align-items:center;gap:10px;font-weight:800;font-size:15px;color:var(--gold);}
+.brand .logo{width:32px;height:32px;border-radius:50%;background:var(--grad-gold);display:flex;align-items:center;justify-content:center;font-weight:900;color:#0a0a0f;font-size:16px;}
+.anchor-tag{font-size:12px;color:var(--dim);letter-spacing:2px;font-family:'JetBrains Mono',monospace;}
+.hero{padding:56px 0 28px;text-align:center;}
+.hero .tag{display:inline-flex;align-items:center;gap:8px;border:1px solid var(--line2);background:var(--card);border-radius:999px;padding:6px 18px;font-size:11px;color:var(--gold);margin-bottom:18px;letter-spacing:1px;}
+.hero .tag .dot{width:7px;height:7px;border-radius:50%;background:var(--green);box-shadow:0 0 10px var(--green);animation:pulse 2s infinite;}
+@keyframes pulse{0%,100%{opacity:1;}50%{opacity:.4;}}
+.hero h1{font-size:clamp(24px,4vw,40px);font-weight:900;}
+.hero h1 .grad{background:var(--grad-gold);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;}
+.hero .mark{margin-top:12px;font-size:12px;color:var(--dim);letter-spacing:3px;font-family:'JetBrains Mono',monospace;}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:14px;margin-top:36px;}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:22px 16px;text-align:center;position:relative;overflow:hidden;}
+.stat::before{content:"";position:absolute;top:0;left:0;right:0;height:2px;background:var(--grad-gold);opacity:.6;}
+.stat .num{font-size:30px;font-weight:900;background:var(--grad-gold);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;font-family:'JetBrains Mono',monospace;}
+.stat .lbl{font-size:12px;color:var(--sub);margin-top:6px;}
+section{padding:36px 0;}
+.sec-head{margin-bottom:24px;}
+.sec-head h2{font-size:20px;font-weight:900;}
+.sec-head p{color:var(--sub);font-size:13px;margin-top:6px;}
+.pl-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px;margin-bottom:28px;}
+.pl-item{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px 14px;display:flex;align-items:center;gap:10px;font-size:13px;}
+.pl-dot{width:8px;height:8px;border-radius:50%;}
+.pl-name{flex:1;color:var(--sub);}
+.pl-cnt{font-weight:800;font-family:'JetBrains Mono',monospace;color:var(--txt);}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:16px;}
+.asset-card{background:var(--card);border:1px solid var(--line);border-left:3px solid var(--ac);border-radius:14px;padding:20px;transition:all .25s;}
+.asset-card:hover{transform:translateY(-3px);border-color:var(--ac);box-shadow:0 8px 24px rgba(0,0,0,.4);}
+.ac-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;}
+.ac-id{font-family:'JetBrains Mono',monospace;font-size:12px;color:var(--gold);}
+.ac-type{font-size:11px;font-weight:700;letter-spacing:1px;}
+.ac-summary{font-size:13px;color:var(--txt);margin-bottom:14px;min-height:44px;}
+.ac-meta{display:flex;flex-direction:column;gap:6px;}
+.ac-row{display:flex;justify-content:space-between;font-size:12px;}
+.ac-row .k{color:var(--dim);}
+.ac-row .v{color:var(--txt);font-family:'JetBrains Mono',monospace;}
+.ac-row .v.q{color:var(--cyan);}
+.ac-foot{margin-top:12px;padding-top:10px;border-top:1px dashed var(--line);}
+.ac-time{font-size:10px;color:var(--dim);font-family:'JetBrains Mono',monospace;}
+footer{padding:32px 0;text-align:center;color:var(--dim);font-size:11px;letter-spacing:2px;border-top:1px solid var(--line);margin-top:24px;}
+footer .anchor{color:var(--gold);font-family:'JetBrains Mono',monospace;}
+</style>
+</head>
+<body>
+<header><div class="wrap nav">
+  <div class="brand"><div class="logo">Ω</div>ZONGYUAN-ROOT 资产展示台</div>
+  <div class="anchor-tag">Ω₀⊂⊙∞⊂Ω</div>
+</div></header>
+<div class="wrap">
+  <div class="hero">
+    <div class="tag"><span class="dot"></span> PIPELINE v1.0 · LIVE</div>
+    <h1>数字资产<span class="grad">增值流水线</span>展示</h1>
+    <div class="mark">Ω₀⊂⊙∞⊂Ω · DID-BR-000002 · 更新于 2026-09-15T16:35:03</div>
+    <div class="stats">
+      <div class="stat"><div class="num">2</div><div class="lbl">资产总数</div></div>
+      <div class="stat"><div class="num">2</div><div class="lbl">本次新增</div></div>
+      <div class="stat"><div class="num">0.83</div><div class="lbl">平均质量分</div></div>
+      <div class="stat"><div class="num">2</div><div class="lbl">高稀缺资产</div></div>
+    </div>
+  </div>
+
+  <section>
+    <div class="sec-head"><h2>产品线分布</h2><p>type → product_line 路由结果</p></div>
+    <div class="pl-grid"><div class="pl-item"><span class="pl-dot" style="background:#f472b6"></span><span class="pl-name">昆仑洞天DRAMAaaS</span><span class="pl-cnt">1</span></div><div class="pl-item"><span class="pl-dot" style="background:#d4af37"></span><span class="pl-name">自治内核咨询实施</span><span class="pl-cnt">1</span></div></div>
+  </section>
+
+  <section>
+    <div class="sec-head"><h2>资产卡片矩阵</h2><p>每条真值经提炼层输出为结构化资产卡</p></div>
+    <div class="grid" id="assetGrid">
+    <div class="asset-card" style="--ac:#f472b6">
+      <div class="ac-head">
+        <span class="ac-id">AST-20260915-A344</span>
+        <span class="ac-type" style="color:#f472b6">creative</span>
+      </div>
+      <div class="ac-summary">【创意】ZONGYUAN-ROOT 短剧工业化60集批量生产方法论：母版锁档→5镜×10s分镜→关键帧→图生视频→后期合成→宣发，全链路SOP闭环</div>
+      <div class="ac-meta">
+        <div class="ac-row"><span class="k">产品线</span><span class="v">昆仑洞天DRAMAaaS</span></div>
+        <div class="ac-row"><span class="k">质量分</span><span class="v q">0.79</span></div>
+        <div class="ac-row"><span class="k">稀缺性</span><span class="v" style="color:#f87171">high</span></div>
+        <div class="ac-row"><span class="k">置信度</span><span class="v">0.92</span></div>
+      </div>
+      <div class="ac-foot"><span class="ac-time">2026-09-15T16:35:03</span></div>
+    </div>
+
+    <div class="asset-card" style="--ac:#d4af37">
+      <div class="ac-head">
+        <span class="ac-id">AST-20260915-F578</span>
+        <span class="ac-type" style="color:#d4af37">meta_law</span>
+      </div>
+      <div class="ac-summary">【元法则】自治内核元进化法则：任意自维持系统需经模态提取→边界识别→耦合网络→记忆连续性→七阶段进化循环→绝热路径规划→锁档归档，方为活态内核</div>
+      <div class="ac-meta">
+        <div class="ac-row"><span class="k">产品线</span><span class="v">自治内核咨询实施</span></div>
+        <div class="ac-row"><span class="k">质量分</span><span class="v q">0.87</span></div>
+        <div class="ac-row"><span class="k">稀缺性</span><span class="v" style="color:#f87171">high</span></div>
+        <div class="ac-row"><span class="k">置信度</span><span class="v">0.95</span></div>
+      </div>
+      <div class="ac-foot"><span class="ac-time">2026-09-15T16:35:03</span></div>
+    </div></div>
+  </section>
+</div>
+<footer>
+  <div class="anchor">Ω₀⊂⊙∞⊂Ω</div>
+  <div style="margin-top:6px">ZONGYUAN-ROOT Digital Asset Pipeline · 2026-09-15T16:35:03</div>
+</footer>
+</body></html>

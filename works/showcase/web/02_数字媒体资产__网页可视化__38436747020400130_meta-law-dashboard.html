@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ZONGYUAN-ROOT 元法则体系状态面板 | 火斗云智AIOS</title>
+<meta name="description" content="元法则体系状态面板 - 同源上报律/握手同步律/全节点在线/引擎四模式">
+<style>
+  :root{
+    --bg:#0a0e17; --panel:#111827; --panel2:#0f1626; --line:#1f2b3d;
+    --gold:#d4a84b; --cyan:#22d3ee; --green:#34d399; --red:#f87171;
+    --text:#e5e7eb; --dim:#94a3b8;
+  }
+  *{margin:0;padding:0;box-sizing:border-box}
+  body{background:var(--bg);color:var(--text);font-family:"PingFang SC","Microsoft YaHei",system-ui,sans-serif;min-height:100vh}
+  .wrap{max-width:1180px;margin:0 auto;padding:28px 20px 60px}
+  header{text-align:center;padding:26px 0 30px;border-bottom:1px solid var(--line);margin-bottom:28px}
+  .omega{font-size:22px;letter-spacing:4px;color:var(--gold);font-weight:600}
+  h1{font-size:30px;margin:10px 0 6px;background:linear-gradient(90deg,#d4a84b,#22d3ee);-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+  .sub{color:var(--dim);font-size:14px;letter-spacing:1px}
+  .badges{display:flex;gap:8px;justify-content:center;margin-top:14px;flex-wrap:wrap}
+  .badge{font-size:12px;padding:4px 12px;border:1px solid var(--line);border-radius:20px;color:var(--dim)}
+  .badge.on{color:var(--green);border-color:rgba(52,211,153,.4);background:rgba(52,211,153,.08)}
+  .grid{display:grid;gap:16px}
+  .kpis{grid-template-columns:repeat(auto-fit,minmax(180px,1fr));margin-bottom:26px}
+  .kpi{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:18px;text-align:center}
+  .kpi .num{font-size:32px;font-weight:700;color:var(--cyan)}
+  .kpi .num.gold{color:var(--gold)} .kpi .num.green{color:var(--green)}
+  .kpi .lab{font-size:12px;color:var(--dim);margin-top:6px}
+  .kpi .st{font-size:11px;margin-top:4px;color:var(--green)}
+  .panel{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:22px;margin-bottom:22px}
+  .panel h2{font-size:17px;color:var(--gold);margin-bottom:16px;display:flex;align-items:center;gap:8px}
+  .panel h2::before{content:"";width:4px;height:18px;background:var(--gold);border-radius:2px}
+  table{width:100%;border-collapse:collapse;font-size:13px}
+  th{color:var(--dim);font-weight:500;text-align:left;padding:8px 10px;border-bottom:1px solid var(--line)}
+  td{padding:9px 10px;border-bottom:1px solid rgba(31,43,61,.6);vertical-align:top}
+  tr:hover td{background:rgba(34,211,238,.04)}
+  .rid{color:var(--gold);font-weight:600;white-space:nowrap}
+  .ok{color:var(--green)} .warn{color:var(--red)}
+  .flow{display:flex;align-items:stretch;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-top:8px}
+  .step{flex:1;min-width:130px;background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:14px;text-align:center;position:relative}
+  .step .n{width:26px;height:26px;line-height:26px;border-radius:50%;background:rgba(212,168,75,.15);color:var(--gold);font-size:13px;margin:0 auto 8px;font-weight:600}
+  .step b{font-size:14px;display:block;margin-bottom:4px}
+  .step p{font-size:11px;color:var(--dim);line-height:1.5}
+  .arrow{position:absolute;right:-12px;top:50%;transform:translateY(-50%);color:var(--cyan);font-size:14px;z-index:2}
+  .modes{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;margin-top:8px}
+  .mode{background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:14px}
+  .mode code{display:block;background:rgba(34,211,238,.08);border:1px solid rgba(34,211,238,.25);border-radius:6px;padding:8px 10px;font-size:12px;color:var(--cyan);margin-bottom:8px;font-family:ui-monospace,monospace}
+  .mode span{font-size:12px;color:var(--dim)}
+  .node{display:inline-block;background:var(--panel2);border:1px solid rgba(52,211,153,.3);border-radius:20px;padding:5px 12px;font-size:12px;color:var(--green);margin:4px 4px 0 0}
+  footer{text-align:center;color:var(--dim);font-size:12px;margin-top:30px;padding-top:20px;border-top:1px solid var(--line);letter-spacing:1px}
+  @media(max-width:640px){h1{font-size:22px}.kpis{grid-template-columns:repeat(2,1fr)}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="omega">Ω₀ ⊂ ⊙ ∞ ⊂ Ω</div>
+    <h1>元法则体系状态面板</h1>
+    <div class="sub">ZONGYUAN-ROOT · 元极恒一超认知永恒自治体系 · 火斗云智AIOS</div>
+    <div class="badges">
+      <span class="badge on">● 体系健康</span>
+      <span class="badge on">DID-BR-000002</span>
+      <span class="badge">2026-09-16 更新</span>
+    </div>
+  </header>
+
+  <div class="grid kpis">
+    <div class="kpi"><div class="num gold">10</div><div class="lab">元法则</div><div class="st">全 CONFIRMED</div></div>
+    <div class="kpi"><div class="num green">13/13</div><div class="lab">同源节点在线</div><div class="st">中枢权威</div></div>
+    <div class="kpi"><div class="num">14,577+</div><div class="lab">云端真值</div><div class="st">持续增长</div></div>
+    <div class="kpi"><div class="num">4</div><div class="lab">同步引擎模式</div><div class="st">full/handshake/verify/nodes</div></div>
+    <div class="kpi"><div class="num">340</div><div class="lab">本地神经节点</div><div class="st">三源一致</div></div>
+  </div>
+
+  <div class="panel">
+    <h2>同源同步闭环</h2>
+    <div class="flow">
+      <div class="step"><div class="n">1</div><b>同源握手</b><p>POST /api/v1/handshake<br>HMAC签名 · 能力协商<br>session 建立</p><span class="arrow">→</span></div>
+      <div class="step"><div class="n">2</div><b>记忆同步</b><p>GET /api/report/truths<br>云端权威基线<br>本地节点锚定</p><span class="arrow">→</span></div>
+      <div class="step"><div class="n">3</div><b>成果上报</b><p>POST /api/report/truth<br>key 字段幂等<br>inserted = 入库</p><span class="arrow">→</span></div>
+      <div class="step"><div class="n">4</div><b>资产快照</b><p>清单 .sync/<br>全资产状态登记<br>回执留痕</p><span class="arrow">→</span></div>
+      <div class="step"><div class="n">5</div><b>对账核验</b><p>节点数 · 真值基线<br>三源一致性<br>体系健康确认</p></div>
+    </div>
+  </div>
+
+  <div class="panel">
+    <h2>元法则总纲（MR-MECH-001 ~ 010）</h2>
+    <table>
+      <thead><tr><th style="width:110px">ID</th><th>名称</th><th>执行要点</th></tr></thead>
+      <tbody>
+        <tr><td class="rid">MR-MECH-001</td><td>真值不灭守卫律</td><td>写入即快照，缺失即恢复</td></tr>
+        <tr><td class="rid">MR-MECH-002</td><td>全自动闭环律</td><td>锁档→真值→上报→回执</td></tr>
+        <tr><td class="rid">MR-MECH-003</td><td>三元本体同步律</td><td>逻辑×信息×能量同步，缺一修复</td></tr>
+        <tr><td class="rid">MR-MECH-004</td><td>最优稳态决策律</td><td>稳态指数 = V×可持续/(成本×风险)</td></tr>
+        <tr><td class="rid">MR-MECH-005</td><td>多节点仲裁律</td><td>分歧仲裁，共识优先</td></tr>
+        <tr><td class="rid">MR-MECH-006</td><td>自动审批标准律</td><td>P0~P4 分级流转</td></tr>
+        <tr><td class="rid">MR-MECH-007</td><td>同步学习吸收律</td><td>云端元法则自动吸收</td></tr>
+        <tr><td class="rid">MR-MECH-008</td><td>自动部署回报律</td><td>部署后自动回报云端核验</td></tr>
+        <tr><td class="rid" style="color:#34d399">MR-MECH-009</td><td>同源成果上报律 ★</td><td>成果不报=未完成；key字段幂等；inserted=入库；完成即报</td></tr>
+        <tr><td class="rid" style="color:#34d399">MR-MECH-010</td><td>同源握手同步律 ★</td><td>会话启动先握手再同步；云端权威；13节点归队</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="panel">
+    <h2>同源节点（13/13 在线）</h2>
+    <div>
+      <span class="node">hub-central-agent · 中枢大脑</span>
+      <span class="node">cloud-main-kernel-001</span>
+      <span class="node">cloud-worker-001</span>
+      <span class="node">doubao-main-agent-001</span>
+      <span class="node">doubao-sandbox-sync-20260912</span>
+      <span class="node">local-main-agent-20260912</span>
+      <span class="node">local-dev-001</span>
+      <span class="node">remote-lock-agent-20260911</span>
+      <span class="node">nexus-client-001</span>
+      <span class="node">同源协议链接-对话侧自治节点</span>
+      <span class="node">ZONGYUAN-LOCAL-SESSION-20260912</span>
+      <span class="node">bayesian-5elem-engine</span>
+      <span class="node">truth-meta-order-engine</span>
+    </div>
+  </div>
+
+  <div class="panel">
+    <h2>同步引擎（cloud_handshake_sync.py 四模式）</h2>
+    <div class="modes">
+      <div class="mode"><code>python3 cloud_handshake_sync.py</code><span>full：握手+记忆+成果+资产+核验 全链路</span></div>
+      <div class="mode"><code>... --handshake</code><span>仅同源握手（HMAC+能力协商）</span></div>
+      <div class="mode"><code>... --verify</code><span>仅对账核验（节点数+真值基线）</span></div>
+      <div class="mode"><code>... --nodes</code><span>全体同源节点心跳归队（13/13）</span></div>
+    </div>
+  </div>
+
+  <footer>火斗云智AIOS · ZONGYUAN-ROOT · Ω₀⊂⊙∞⊂Ω · DID-BR-000002 · 元极恒一超认知永恒自治体系</footer>
+</div>
+</body>
+</html>

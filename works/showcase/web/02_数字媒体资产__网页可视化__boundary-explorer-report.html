@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>全域最大边界探索报告 · Boundary Explorer</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230a0a0f'/%3E%3Cpath d='M32 6l4 16 16 4-16 4-4 16-4-16-16-4 16-4z' fill='%23d4af37'/%3E%3C/svg%3E">
+<script src="https://cdn.jsdelivr.net/npm/echarts@5.5.0/dist/echarts.min.js"></script>
+<style>
+:root{--bg:#07070b;--bg2:#0c0c13;--card:#101018;--card2:#14141e;--gold:#d4af37;--gold-l:#f0d68a;--gold-d:#8a6d1f;--gold-grad:linear-gradient(135deg,#f0d68a,#d4af37 45%,#9a7b22);--txt:#eae6dc;--txt2:#a39e90;--txt3:#6d685c;--line:rgba(212,175,55,.16);--line2:rgba(212,175,55,.34);--ok:#4ecb8d;--off:#c95555;--serif:'Noto Serif SC',serif;--sans:'Noto Sans SC',system-ui,sans-serif}
+*{margin:0;padding:0;box-sizing:border-box}
+body{background:var(--bg);color:var(--txt);font-family:var(--sans);line-height:1.6}
+body::before{content:"";position:fixed;inset:0;z-index:-2;background:radial-gradient(1100px 500px at 20% -10%,rgba(212,175,55,.07),transparent 60%),radial-gradient(800px 500px at 90% 20%,rgba(212,175,55,.05),transparent 55%),var(--bg)}
+.container{max-width:1280px;margin:0 auto;padding:0 24px}
+.section{padding:60px 0}
+.sec-head{text-align:center;margin-bottom:38px}
+.sec-tag{display:inline-flex;align-items:center;gap:8px;font-size:12px;letter-spacing:3px;color:var(--gold);border:1px solid var(--line2);border-radius:999px;padding:5px 18px;margin-bottom:14px;background:rgba(212,175,55,.06)}
+.sec-title{font-family:var(--serif);font-size:32px;font-weight:700;letter-spacing:2px}
+.sec-title .gl{background:var(--gold-grad);-webkit-background-clip:text;background-clip:text;color:transparent}
+.sec-sub{color:var(--txt2);font-size:14px;margin-top:10px}
+.hero{min-height:70vh;display:flex;align-items:center;padding:80px 0 40px;position:relative;overflow:hidden}
+.hero::after{content:"";position:absolute;inset:0;background:radial-gradient(600px 600px at 85% 50%,rgba(212,175,55,.1),transparent 60%)}
+.hero-inner{position:relative;z-index:2}
+.hero-eyebrow{display:inline-flex;gap:10px;align-items:center;font-size:12px;letter-spacing:4px;color:var(--gold-l);border:1px solid var(--line2);padding:8px 20px;border-radius:4px;background:rgba(212,175,55,.07);margin-bottom:26px}
+.hero-eyebrow .dot{width:7px;height:7px;border-radius:50%;background:var(--gold);box-shadow:0 0 12px var(--gold)}
+.hero-title{font-family:var(--serif);font-size:clamp(36px,5.4vw,58px);font-weight:900;line-height:1.15;letter-spacing:3px;margin-bottom:18px}
+.hero-title .gold{background:var(--gold-grad);-webkit-background-clip:text;background-clip:text;color:transparent;display:block}
+.hero-title .thin{font-weight:300;color:var(--txt2);font-size:clamp(14px,2vw,18px);display:block;margin-top:12px;letter-spacing:5px}
+.hero-desc{color:var(--txt2);font-size:15px;max-width:640px;margin-bottom:30px}
+.hero-stats{display:flex;flex-wrap:wrap;border:1px solid var(--line);border-radius:12px;overflow:hidden;background:rgba(16,16,24,.7)}
+.hstat{flex:1;min-width:130px;padding:16px 20px;border-right:1px solid var(--line)}
+.hstat:last-child{border-right:none}
+.hstat .num{font-family:var(--serif);font-size:26px;font-weight:700;background:var(--gold-grad);-webkit-background-clip:text;background-clip:text;color:transparent}
+.hstat .lab{font-size:11px;color:var(--txt3);letter-spacing:2px;margin-top:3px}
+/* 六域 */
+.dom-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.dom{background:linear-gradient(165deg,var(--card2),var(--card));border:1px solid var(--line);border-radius:12px;padding:18px;transition:transform .3s,border-color .3s}
+.dom:hover{transform:translateY(-3px);border-color:var(--line2)}
+.dom .d-no{font-size:10px;color:var(--gold);letter-spacing:2px;margin-bottom:6px}
+.dom .d-name{font-family:var(--serif);font-size:17px;font-weight:700;margin-bottom:8px}
+.dom .d-val{font-size:24px;font-weight:700;color:var(--gold-l);margin-bottom:6px}
+.dom .d-desc{font-size:12px;color:var(--txt2)}
+/* 提炼真值 */
+.truth-item{display:flex;align-items:center;gap:12px;padding:10px 14px;border:1px solid var(--line);border-radius:8px;margin-bottom:8px;background:var(--card)}
+.truth-item .tt{font-size:10px;color:var(--gold);border:1px solid var(--line2);border-radius:3px;padding:2px 8px;flex-shrink:0}
+.truth-item .tv{font-size:12px;color:var(--txt);flex:1}
+.truth-item .td{font-size:10px;color:var(--txt3);flex-shrink:0}
+/* 分类 */
+.cat-row{display:flex;align-items:center;gap:10px;margin-bottom:8px}
+.cat-row .cn{font-size:12px;color:var(--txt2);width:120px;flex-shrink:0;text-align:right}
+.cat-row .cb{flex:1;height:16px;border-radius:4px;background:rgba(255,255,255,.04);overflow:hidden}
+.cat-row .cb i{display:block;height:100%;background:linear-gradient(90deg,rgba(212,175,55,.3),var(--gold));border-radius:4px}
+.cat-row .cc{font-size:12px;color:var(--gold-l);width:52px;text-align:right;font-family:monospace}
+/* SOP */
+.sop-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:10px}
+.sop-card{padding:12px 14px;border:1px solid var(--line);border-radius:10px;background:var(--card)}
+.sop-card .sop-t{font-size:13px;font-weight:600;color:var(--gold-l)}
+.sop-card .sop-s{font-size:10px;color:var(--txt3);margin-top:4px}
+/* 表 */
+.tbl-wrap{overflow-x:auto;border:1px solid var(--line);border-radius:12px}
+table{width:100%;border-collapse:collapse;font-size:12px}
+th{background:rgba(212,175,55,.08);color:var(--gold-l);font-weight:600;padding:10px 12px;text-align:left}
+td{padding:9px 12px;border-top:1px solid rgba(212,175,55,.08);color:var(--txt2)}
+.mono{font-family:monospace;font-size:11px}
+/* 看板 */
+.dash-grid{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.dpanel{background:linear-gradient(165deg,var(--card2),var(--card));border:1px solid var(--line);border-radius:14px;padding:20px}
+.dpanel h3{font-family:var(--serif);font-size:16px;font-weight:600;margin-bottom:4px}
+.dpanel .dsub{font-size:11px;color:var(--txt3);margin-bottom:12px}
+.chart{width:100%;height:260px}
+footer{border-top:1px solid var(--line);padding:34px 0 40px;text-align:center}
+.foot-meta{font-size:12px;color:var(--txt3);letter-spacing:1px}
+@media(max-width:960px){.dom-grid{grid-template-columns:repeat(2,1fr)}.dash-grid{grid-template-columns:1fr}}
+@media(max-width:640px){.dom-grid{grid-template-columns:1fr}.sec-title{font-size:24px}.hstat{min-width:105px;padding:10px 12px}}
+</style>
+</head>
+<body>
+<header class="hero"><div class="container hero-inner">
+  <div class="hero-eyebrow"><span class="dot"></span>ZONGYUAN-ROOT · 全域最大边界探索机制</div>
+  <h1 class="hero-title"><span class="gold">全域边界探索</span><span class="thin">BOUNDARY EXPLORER · 六域扫描 · 核心真值提炼</span></h1>
+  <p class="hero-desc">探索记忆网关、锁档快照、SOP文档、真值包、流水线产物、同源协议六域最大边界，自动提炼增量核心真值并上报记忆网关。</p>
+  <div class="hero-stats">
+    <div class="hstat"><div class="num">11,791</div><div class="lab">网关真值</div></div>
+    <div class="hstat"><div class="num">29</div><div class="lab">锁档资产</div></div>
+    <div class="hstat"><div class="num">6</div><div class="lab">SOP文档</div></div>
+    <div class="hstat"><div class="num">5/10</div><div class="lab">服务在线</div></div>
+  </div>
+</div></header>
+
+<section class="section" id="dom"><div class="container">
+  <div class="sec-head"><div class="sec-tag">SIX EXPLORATION DOMAINS</div><h2 class="sec-title">六域 <span class="gl">探索边界</span></h2></div>
+  <div class="dom-grid">
+    <div class="dom"><div class="d-no">域①</div><div class="d-name">记忆网关</div><div class="d-val">11,791</div><div class="d-desc">真值库 · 元规则 78 · 5/10 服务</div></div>
+    <div class="dom"><div class="d-no">域②</div><div class="d-name">锁档快照</div><div class="d-val">29</div><div class="d-desc">kernel_snapshot · 全部 FROZEN</div></div>
+    <div class="dom"><div class="d-no">域③</div><div class="d-name">SOP 文档</div><div class="d-val">6</div><div class="d-desc">SOP .md · 运维规范</div></div>
+    <div class="dom"><div class="d-no">域④</div><div class="d-name">真值包</div><div class="d-val">3</div><div class="d-desc">kernel_truths.json</div></div>
+    <div class="dom"><div class="d-no">域⑤</div><div class="d-name">流水线产物</div><div class="d-val">6</div><div class="d-desc">六阶流水线 · 产品化</div></div>
+    <div class="dom"><div class="d-no">域⑥</div><div class="d-name">同源协议</div><div class="d-val">7</div><div class="d-desc">协议学习 · 节点统一</div></div>
+  </div>
+</div></section>
+
+<section class="section" id="truth" style="background:linear-gradient(180deg,transparent,rgba(212,175,55,.03),transparent)"><div class="container">
+  <div class="sec-head"><div class="sec-tag">DISTILLED TRUTHS</div><h2 class="sec-title">本轮 <span class="gl">提炼核心真值</span></h2><div class="sec-sub">共 14 条增量 · 去重 14 新增</div></div>
+  <div class="truth-item"><span class="tt">meta_law</span><span class="tv">[全域探索] 新元规则:  | 视频通道优先级: ①豆包seedance(免费开通后最高质量优先) ②Agnes免费(限流窗口内) ③硅基流动(有余额)。额度/</span><span class="td">网关元规则</span></div><div class="truth-item"><span class="tt">meta_law</span><span class="tv">[全域探索] 新元规则:  | {'purpose': '锁定数字资产可视化全流程为基准架构，定义标准化扩展规范，所有新增模块在基准上叠加，禁止推翻重构', '</span><span class="td">网关元规则</span></div><div class="truth-item"><span class="tt">meta_law</span><span class="tv">[全域探索] 新元规则:  | {'purpose': '视频量产通道等已固化成果默认eFuse锁定，不允许未经审批的修改', 'locked_assets':</span><span class="td">网关元规则</span></div><div class="truth-item"><span class="tt">data</span><span class="tv">[全域探索] 记忆网关状态: 真值总量=11791, 元规则=78, 服务=10个, 生成时间=2026-09-16T02:15:01.662661</span><span class="td">网关状态</span></div><div class="truth-item"><span class="tt">data</span><span class="tv">[全域探索] 锁档资产: 数字资产展示页锁档 | 锚点=AXIOM-A-035_V1.7 | 时间=2026-09-15</span><span class="td">锁档快照</span></div><div class="truth-item"><span class="tt">data</span><span class="tv">[全域探索] 锁档资产: 节点层级统一SOP V1.0 | 锚点=AXIOM-A-035_V1.7 | 时间=2026-09-15</span><span class="td">锁档快照</span></div><div class="truth-item"><span class="tt">data</span><span class="tv">[全域探索] 锁档资产: 全域真值总表(30条)+资产总包 | 锚点=AXIOM-A-035_V1.7 | 时间=2026-09-15</span><span class="td">锁档快照</span></div><div class="truth-item"><span class="tt">data</span><span class="tv">[全域探索] 锁档资产: 自治指数80.5%永恒自治/终极目标达成 | 锚点=AXIOM-A-035_V1.7 | 时间=2026-09-15</span><span class="td">锁档快照</span></div><div class="truth-item"><span class="tt">data</span><span class="tv">[全域探索] 锁档资产: 自治指数51.8→61.9%高级自治 | 锚点=AXIOM-A-035_V1.7 | 时间=2026-09-15</span><span class="td">锁档快照</span></div><div class="truth-item"><span class="tt">data</span><span class="tv">[全域探索] 锁档资产: 云端网关V2新通道SOP/9120隐藏迁移 | 锚点=AXIOM-A-035_V1.7 | 时间=2026-09-15</span><span class="td">锁档快照</span></div><div class="truth-item"><span class="tt">data</span><span class="tv">[全域探索] 锁档资产: 元极恒一内核V1.0-ETERNAL/BASELINE-V41注册 | 锚点=AXIOM-A-035_V1.7 | 时间=2026-0</span><span class="td">锁档快照</span></div><div class="truth-item"><span class="tt">data</span><span class="tv">[全域探索] 锁档资产: 自治指数计算器实装/51.8%中级自治 | 锚点=AXIOM-A-035_V1.7 | 时间=2026-09-15</span><span class="td">锁档快照</span></div>
+</div></section>
+
+<section class="section" id="dash"><div class="container">
+  <div class="sec-head"><div class="sec-tag">TELEMETRY</div><h2 class="sec-title">探索 <span class="gl">实时数据</span></h2></div>
+  <div class="dash-grid">
+    <div class="dpanel"><h3>真值分类分布</h3><div class="dsub">Top 10</div><div class="cat-row"><span class="cn">data</span><div class="cb"><i style="width:100%"></i></div><span class="cc">3146</span></div><div class="cat-row"><span class="cn">case</span><div class="cb"><i style="width:59%"></i></div><span class="cc">1880</span></div><div class="cat-row"><span class="cn">uncategorized</span><div class="cb"><i style="width:54%"></i></div><span class="cc">1703</span></div><div class="cat-row"><span class="cn">unclassified</span><div class="cb"><i style="width:40%"></i></div><span class="cc">1263</span></div><div class="cat-row"><span class="cn">method</span><div class="cb"><i style="width:31%"></i></div><span class="cc">985</span></div><div class="cat-row"><span class="cn">theorem</span><div class="cb"><i style="width:18%"></i></div><span class="cc">586</span></div><div class="cat-row"><span class="cn">meta_rule</span><div class="cb"><i style="width:11%"></i></div><span class="cc">369</span></div><div class="cat-row"><span class="cn">state_machine</span><div class="cb"><i style="width:10%"></i></div><span class="cc">324</span></div><div class="cat-row"><span class="cn">protocol</span><div class="cb"><i style="width:10%"></i></div><span class="cc">320</span></div><div class="cat-row"><span class="cn">risk</span><div class="cb"><i style="width:9%"></i></div><span class="cc">295</span></div></div>
+    <div class="dpanel"><h3>服务状态</h3><div class="dsub">10 服务</div><div id="chartSvc" class="chart"></div></div>
+  </div>
+</div></section>
+
+<section class="section" id="sop" style="background:linear-gradient(180deg,transparent,rgba(212,175,55,.03),transparent)"><div class="container">
+  <div class="sec-head"><div class="sec-tag">SOP LIBRARY</div><h2 class="sec-title">SOP <span class="gl">文档库</span></h2></div>
+  <div class="sop-grid"><div class="sop-card"><div class="sop-t">GATEWAY-V2-SOP</div><div class="sop-s">1967B</div></div><div class="sop-card"><div class="sop-t">NODE-UNIFY-SOP-V1</div><div class="sop-s">3992B</div></div><div class="sop-card"><div class="sop-t">SOP手册</div><div class="sop-s">14614B</div></div><div class="sop-card"><div class="sop-t">自我改进闭环SOP-V1</div><div class="sop-s">1912B</div></div><div class="sop-card"><div class="sop-t">PIPELINE_SOP</div><div class="sop-s">14614B</div></div><div class="sop-card"><div class="sop-t">语义转译SOP_V2.0</div><div class="sop-s">7125B</div></div></div>
+</div></section>
+
+<section class="section" id="lock"><div class="container">
+  <div class="sec-head"><div class="sec-tag">LOCKED ASSETS</div><h2 class="sec-title">锁档资产 <span class="gl">最近 10 项</span></h2></div>
+  <div class="tbl-wrap"><table><colgroup><col style="width:38%"><col style="width:44%"><col style="width:18%"></colgroup><thead><tr><th>锁档ID</th><th>事件名称</th><th>时间</th></tr></thead><tbody><tr><td class="mono">LOCK-NODE-UNIFY-VIS-20260915-001</td><td>数字资产展示页锁档</td><td class="mono">2026-09-15</td></tr><tr><td class="mono">LOCK-NODE-UNIFY-20260915-001</td><td>节点层级统一SOP V1.0</td><td class="mono">2026-09-15</td></tr><tr><td class="mono">LOCK-TRUTH-PACKAGE-20260915-001</td><td>全域真值总表(30条)+资产总包</td><td class="mono">2026-09-15</td></tr><tr><td class="mono">LOCK-MR020-AUTONOMY-80.5-20260915-001</td><td>自治指数80.5%永恒自治/终极目标达成</td><td class="mono">2026-09-15</td></tr><tr><td class="mono">LOCK-MR020-AUTONOMY-61.9-20260915-001</td><td>自治指数51.8→61.9%高级自治</td><td class="mono">2026-09-15</td></tr><tr><td class="mono">LOCK-GATEWAY-SOP-20260915-001</td><td>云端网关V2新通道SOP/9120隐藏迁移</td><td class="mono">2026-09-15</td></tr><tr><td class="mono">LOCK-MR020-M3-20260915-001</td><td>元极恒一内核V1.0-ETERNAL/BASELINE-V41注册</td><td class="mono">2026-09-15</td></tr><tr><td class="mono">LOCK-MR020-M2-20260915-001</td><td>自治指数计算器实装/51.8%中级自治</td><td class="mono">2026-09-15</td></tr><tr><td class="mono">LOCK-MR020-CHAO-20260915-001</td><td>冲突消解+元公理生成实装/总漂移0.0 HEALTHY</td><td class="mono">2026-09-15</td></tr><tr><td class="mono">LOCK-MR020-YUAN-GUARD-20260915-001</td><td>元本源防护落地/总漂移33.7→5.2 HEALTHY</td><td class="mono">2026-09-15</td></tr></tbody></table></div>
+</div></section>
+
+<footer><div class="container"><div class="foot-meta">Ω₀⊂⊙∞⊂Ω ｜ DID-BR-000002 ｜ 全域最大边界探索机制 · EXPLORE-20260916-021930</div></footer>
+
+<script>
+var SVCS = [{"name": "记忆网关", "port": 9120, "status": "online"}, {"name": "通信网关", "port": 9122, "status": "offline"}, {"name": "希尔伯特镜像态", "port": 9125, "status": "offline"}, {"name": "GEO晶格", "port": 9151, "status": "online"}, {"name": "量子纠缠层", "port": 9160, "status": "offline"}, {"name": "飞书网关", "port": 8001, "status": "online"}, {"name": "本地LLM", "port": 8081, "status": "offline"}, {"name": "自愈引擎", "port": 8161, "status": "online"}, {"name": "向量数据库", "port": 8014, "status": "offline"}, {"name": "RAG服务", "port": 8085, "status": "online"}];
+(function(){
+  var el = document.getElementById("chartSvc");
+  if(el && window.echarts){
+    var on = SVCS.filter(function(s){return String(s.status).toLowerCase()==="online"}).length;
+    var off = SVCS.length - on;
+    var c = echarts.init(el);
+    c.setOption({tooltip:{trigger:"item",backgroundColor:"#14141e",borderColor:"rgba(212,175,55,.4)",textStyle:{color:"#eae6dc"}},
+      series:[{type:"pie",radius:["56%","80%"],center:["50%","48%"],label:{show:true,position:"center",formatter:on+"/"+SVCS.length+"\n在线",color:"#f0d68a",fontSize:20,fontWeight:700,lineHeight:26},labelLine:{show:false},itemStyle:{borderColor:"#101018",borderWidth:3,borderRadius:6},
+        data:[{value:on,name:"在线",itemStyle:{color:{type:"linear",x:0,y:0,x2:0,y2:1,colorStops:[{offset:0,color:"#f0d68a"},{offset:1,color:"#b8942e"}]}}},{value:off,name:"离线",itemStyle:{color:"rgba(201,85,85,.55)"}}]}]});
+    window.addEventListener("resize", function(){c.resize()});
+  }
+})();
+</script>
+</body>
+</html>

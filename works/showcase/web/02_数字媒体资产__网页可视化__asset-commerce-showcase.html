@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>核心资产商业化引擎 · Asset Commerce</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230a0a0f'/%3E%3Cpath d='M32 4l6 22 22 6-22 6-6 22-6-22-22-6 22-6z' fill='%23d4af37'/%3E%3C/svg%3E">
+<script src="https://cdn.jsdelivr.net/npm/echarts@5.5.0/dist/echarts.min.js"></script>
+<style>
+:root{--bg:#07070b;--bg2:#0c0c13;--card:#101018;--card2:#15151f;--gold:#d4af37;--gold-l:#f0d68a;--gold-grad:linear-gradient(135deg,#f0d68a,#d4af37 45%,#9a7b22);--txt:#eae6dc;--txt2:#a39e90;--txt3:#6d685c;--line:rgba(212,175,55,.16);--line2:rgba(212,175,55,.34);--serif:'Noto Serif SC',serif;--sans:'Noto Sans SC',system-ui,sans-serif}
+*{margin:0;padding:0;box-sizing:border-box}
+body{background:var(--bg);color:var(--txt);font-family:var(--sans);line-height:1.6}
+body::before{content:"";position:fixed;inset:0;z-index:-2;background:radial-gradient(1100px 500px at 20% -10%,rgba(212,175,55,.07),transparent 60%),radial-gradient(800px 500px at 90% 20%,rgba(212,175,55,.05),transparent 55%),var(--bg)}
+.container{max-width:1280px;margin:0 auto;padding:0 24px}
+.section{padding:56px 0}
+.sec-head{text-align:center;margin-bottom:34px}
+.sec-tag{display:inline-flex;gap:8px;font-size:12px;letter-spacing:3px;color:var(--gold);border:1px solid var(--line2);border-radius:999px;padding:5px 18px;margin-bottom:14px;background:rgba(212,175,55,.06)}
+.sec-title{font-family:var(--serif);font-size:30px;font-weight:700;letter-spacing:2px}
+.sec-title .gl{background:var(--gold-grad);-webkit-background-clip:text;background-clip:text;color:transparent}
+.sec-sub{color:var(--txt2);font-size:13px;margin-top:8px}
+.hero{min-height:64vh;display:flex;align-items:center;padding:70px 0 30px}
+.hero-eyebrow{display:inline-flex;gap:10px;align-items:center;font-size:12px;letter-spacing:4px;color:var(--gold-l);border:1px solid var(--line2);padding:8px 20px;border-radius:4px;background:rgba(212,175,55,.07);margin-bottom:24px}
+.hero-eyebrow .dot{width:7px;height:7px;border-radius:50%;background:var(--gold);box-shadow:0 0 12px var(--gold)}
+.hero-title{font-family:var(--serif);font-size:clamp(34px,5vw,54px);font-weight:900;line-height:1.15;letter-spacing:3px;margin-bottom:16px}
+.hero-title .gold{background:var(--gold-grad);-webkit-background-clip:text;background-clip:text;color:transparent;display:block}
+.hero-title .thin{font-weight:300;color:var(--txt2);font-size:clamp(13px,1.8vw,17px);display:block;margin-top:10px;letter-spacing:5px}
+.hero-desc{color:var(--txt2);font-size:14px;max-width:620px;margin-bottom:26px}
+.hero-stats{display:flex;flex-wrap:wrap;border:1px solid var(--line);border-radius:12px;overflow:hidden;background:rgba(16,16,24,.7)}
+.hstat{flex:1;min-width:130px;padding:15px 20px;border-right:1px solid var(--line)}
+.hstat:last-child{border-right:none}
+.hstat .num{font-family:var(--serif);font-size:25px;font-weight:700;background:var(--gold-grad);-webkit-background-clip:text;background-clip:text;color:transparent}
+.hstat .lab{font-size:11px;color:var(--txt3);letter-spacing:2px;margin-top:3px}
+.dash-grid{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-top:10px}
+.dpanel{background:linear-gradient(165deg,var(--card2),var(--card));border:1px solid var(--line);border-radius:14px;padding:20px}
+.dpanel h3{font-family:var(--serif);font-size:16px;font-weight:600;margin-bottom:4px}
+.dpanel .dsub{font-size:11px;color:var(--txt3);margin-bottom:10px}
+.chart{width:100%;height:270px}
+.line-card{background:linear-gradient(165deg,var(--card2),var(--card));border:1px solid var(--line);border-radius:14px;padding:18px;margin-bottom:14px}
+.lc-head{display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid var(--line);padding-bottom:10px;margin-bottom:10px}
+.lc-name{font-family:var(--serif);font-size:16px;font-weight:700;color:var(--gold-l)}
+.lc-cnt{font-size:11px;color:var(--txt3)}
+.prod-row{display:flex;gap:10px;align-items:center;padding:6px 0;border-bottom:1px solid rgba(212,175,55,.06);font-size:12px}
+.prod-row .pt{font-size:10px;color:var(--gold);border:1px solid var(--line2);border-radius:3px;padding:1px 6px;flex-shrink:0;width:64px;text-align:center}
+.prod-row .pn{flex:1;color:var(--txt);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.prod-row .pp{color:var(--gold-l);font-family:monospace;width:76px;text-align:right}
+.prod-row .pr{color:var(--txt3);width:40px;text-align:right}
+footer{border-top:1px solid var(--line);padding:30px 0 36px;text-align:center}
+.foot-meta{font-size:12px;color:var(--txt3);letter-spacing:1px}
+@media(max-width:960px){.dash-grid{grid-template-columns:1fr}}
+@media(max-width:640px){.sec-title{font-size:23px}.hstat{min-width:105px;padding:9px 12px}}
+</style>
+</head>
+<body>
+<header class="hero"><div class="container">
+  <div class="hero-eyebrow"><span class="dot"></span>ZONGYUAN-ROOT · 核心资产商业化引擎</div>
+  <h1 class="hero-title"><span class="gold">资产商业化</span><span class="thin">PRODUCTIZE · PRICE · COMMERCIALIZE · VISUALIZE</span></h1>
+  <p class="hero-desc">全资产聚合 → 自动产品化 → 多维定价 → 商业化流通 → 可视化展示，全链路自动化，任何核心资产新增即进入商业化流转。</p>
+  <div class="hero-stats">
+    <div class="hstat"><div class="num">90</div><div class="lab">产品总数</div></div>
+    <div class="hstat"><div class="num">7</div><div class="lab">产品线</div></div>
+    <div class="hstat"><div class="num">90</div><div class="lab">定价资产</div></div>
+    <div class="hstat"><div class="num">87,983</div><div class="lab">估值合计(元/月)</div></div>
+  </div>
+</div></header>
+
+<section class="section" id="dash"><div class="container">
+  <div class="sec-head"><div class="sec-tag">COMMERCE TELEMETRY</div><h2 class="sec-title">商业化 <span class="gl">数据看板</span></h2></div>
+  <div class="dash-grid">
+    <div class="dpanel"><h3>产品线分布</h3><div class="dsub">各类资产产品化数量</div><div id="chartLine" class="chart"></div></div>
+    <div class="dpanel"><h3>定价分布</h3><div class="dsub">产品建议价（元/月）</div><div id="chartPrice" class="chart"></div></div>
+  </div>
+</div></section>
+
+<section class="section" id="products" style="background:linear-gradient(180deg,transparent,rgba(212,175,55,.03),transparent)"><div class="container">
+  <div class="sec-head"><div class="sec-tag">PRODUCT LINES</div><h2 class="sec-title">产品线 <span class="gl">商品清单</span></h2><div class="sec-sub">按产品线聚合 · 每行含建议价与质量分</div></div>
+  <div class="line-card"><div class="lc-head"><span class="lc-name">咨询实施</span><span class="lc-cnt">1 项</span></div><div class="prod-row"><span class="pt">流水线产品</span><span class="pn">自治内核咨询实施 · 元法则自治内核元进化法则：任意自维持…</span><span class="pp">1,011</span><span class="pr">0.90</span></div></div><div class="line-card"><div class="lc-head"><span class="lc-name">短剧SaaS</span><span class="lc-cnt">2 项</span></div><div class="prod-row"><span class="pt">流水线产品</span><span class="pn">昆仑洞天DRAMAaaS · 创意ZONGYUAN-ROOT</span><span class="pp">1,011</span><span class="pr">0.90</span></div><div class="prod-row"><span class="pt">流水线产品</span><span class="pn">昆仑洞天DRAMAaaS · 创意全域资产产品化商业化方案可</span><span class="pp">1,011</span><span class="pr">0.90</span></div></div><div class="line-card"><div class="lc-head"><span class="lc-name">高阶能力</span><span class="lc-cnt">8 项</span></div><div class="prod-row"><span class="pt">高阶能力</span><span class="pn">云端握手</span><span class="pp">1,234</span><span class="pr">0.95</span></div><div class="prod-row"><span class="pt">高阶能力</span><span class="pn">三端锁档</span><span class="pp">1,234</span><span class="pr">0.95</span></div><div class="prod-row"><span class="pt">高阶能力</span><span class="pn">元法则同步</span><span class="pp">1,234</span><span class="pr">0.95</span></div><div class="prod-row"><span class="pt">高阶能力</span><span class="pn">云端探测</span><span class="pp">1,234</span><span class="pr">0.95</span></div><div class="prod-row"><span class="pt">高阶能力</span><span class="pn">资产盘点</span><span class="pp">1,234</span><span class="pr">0.95</span></div><div class="prod-row"><span class="pt">高阶能力</span><span class="pn">待补发队列</span><span class="pp">1,234</span><span class="pr">0.95</span></div></div><div class="line-card"><div class="lc-head"><span class="lc-name">P2-academy</span><span class="lc-cnt">3 项</span></div><div class="prod-row"><span class="pt">流水线产品</span><span class="pn">认证培训 · 资产元法则视频量产通道自动故障转移：…</span><span class="pp">1,011</span><span class="pr">0.90</span></div><div class="prod-row"><span class="pt">流水线产品</span><span class="pn">认证培训 · 资产元法则数字资产可视化基准架构与扩…</span><span class="pp">1,011</span><span class="pr">0.90</span></div><div class="prod-row"><span class="pt">流水线产品</span><span class="pn">认证培训 · 资产元法则已固化成果变更审批（LOC…</span><span class="pp">1,011</span><span class="pr">0.90</span></div></div><div class="line-card"><div class="lc-head"><span class="lc-name">元法则</span><span class="lc-cnt">34 项</span></div><div class="prod-row"><span class="pt">元法则</span><span class="pn">metalaw.AAC-CLOUD-AUTHORITY-LO</span><span class="pp">890</span><span class="pr">0.90</span></div><div class="prod-row"><span class="pt">元法则</span><span class="pn">metalaw.APPROVAL-EMBEDDED-LINK</span><span class="pp">890</span><span class="pr">0.90</span></div><div class="prod-row"><span class="pt">元法则</span><span class="pn">metalaw.ASSET-REPORTING-SOP</span><span class="pp">890</span><span class="pr">0.90</span></div><div class="prod-row"><span class="pt">元法则</span><span class="pn">metalaw.AUTO-EXECUTION-FLOW-A</span><span class="pp">890</span><span class="pr">0.90</span></div><div class="prod-row"><span class="pt">元法则</span><span class="pn">metalaw.AUTO-EXECUTION-THRESHO</span><span class="pp">890</span><span class="pr">0.90</span></div><div class="prod-row"><span class="pt">元法则</span><span class="pn">metalaw.AUTONOMOUS-CLOSED-LOOP</span><span class="pp">890</span><span class="pr">0.90</span></div></div><div class="line-card"><div class="lc-head"><span class="lc-name">同源协议</span><span class="lc-cnt">12 项</span></div><div class="prod-row"><span class="pt">同源协议</span><span class="pn">同源协议·主</span><span class="pp">1,059</span><span class="pr">0.93</span></div><div class="prod-row"><span class="pt">同源协议</span><span class="pn">同源协议·绑定</span><span class="pp">1,059</span><span class="pr">0.93</span></div><div class="prod-row"><span class="pt">同源协议</span><span class="pn">云端握手锚点SOP V1.0</span><span class="pp">1,059</span><span class="pr">0.93</span></div><div class="prod-row"><span class="pt">同源协议</span><span class="pn">新节点上岗手册SOP v1.1</span><span class="pp">1,059</span><span class="pr">0.93</span></div><div class="prod-row"><span class="pt">同源协议</span><span class="pn">工业化生产SOP</span><span class="pp">1,059</span><span class="pr">0.93</span></div><div class="prod-row"><span class="pt">同源协议</span><span class="pn">视觉约束SOP</span><span class="pp">1,059</span><span class="pr">0.93</span></div></div><div class="line-card"><div class="lc-head"><span class="lc-name">锁档资产</span><span class="lc-cnt">30 项</span></div><div class="prod-row"><span class="pt">锁档资产</span><span class="pn">全域增值资产推送云内核+全域扫描压测成果固化</span><span class="pp">969</span><span class="pr">0.97</span></div><div class="prod-row"><span class="pt">锁档资产</span><span class="pn">基准锚点构建+云端握手SOP学习+记忆网关上报</span><span class="pp">969</span><span class="pr">0.97</span></div><div class="prod-row"><span class="pt">锁档资产</span><span class="pn">进化部署P1-P4完成+推送中枢</span><span class="pp">969</span><span class="pr">0.97</span></div><div class="prod-row"><span class="pt">锁档资产</span><span class="pn">FRP密钥通道连接服务器+隧道11940建立</span><span class="pp">969</span><span class="pr">0.97</span></div><div class="prod-row"><span class="pt">锁档资产</span><span class="pn">云端网关V2新通道SOP/9120隐藏迁移</span><span class="pp">969</span><span class="pr">0.97</span></div><div class="prod-row"><span class="pt">锁档资产</span><span class="pn">全域锁档写入自治内核（综合第二波）</span><span class="pp">969</span><span class="pr">0.97</span></div></div>
+</div></section>
+
+<footer><div class="container"><div class="foot-meta">Ω₀⊂⊙∞⊂Ω ｜ DID-BR-000002 ｜ 核心资产商业化引擎 · COMMERCE-20260916-031432</div></footer>
+
+<script>
+var LINES = [{"name": "P1-capability", "value": 8}, {"name": "P2-metalaw", "value": 34}, {"name": "P3-protocol", "value": 12}, {"name": "P4-locked-assets", "value": 30}, {"name": "P0-dramaaas", "value": 2}, {"name": "P0-consulting", "value": 1}, {"name": "P2-academy", "value": 3}];
+var PRICES = [890.11, 890.11, 890.11, 890.11, 890.11, 890.11, 890.11, 890.11, 890.11, 890.11, 890.11, 890.11, 890.11, 890.11, 890.11, 890.11, 890.11, 890.11, 890.11, 890.11, 890.11, 890.11, 890.11, 890.11, 890.11, 890.11, 890.11, 890.11, 890.11, 890.11, 890.11, 890.11, 890.11, 890.11, 969.03, 969.03, 969.03, 969.03, 969.03, 969.03, 969.03, 969.03, 969.03, 969.03, 969.03, 969.03, 969.03, 969.03, 969.03, 969.03, 969.03, 969.03, 969.03, 969.03, 969.03, 969.03, 969.03, 969.03, 969.03, 969.03, 969.03, 969.03, 969.03, 969.03, 1011.49, 1011.49, 1011.49, 1011.49, 1011.49, 1011.49, 1059.14, 1059.14, 1059.14, 1059.14, 1059.14, 1059.14, 1059.14, 1059.14, 1059.14, 1059.14, 1059.14, 1059.14, 1233.76, 1233.76, 1233.76, 1233.76, 1233.76, 1233.76, 1233.76, 1233.76];
+(function(){
+  var el1 = document.getElementById("chartLine");
+  if(el1 && window.echarts){
+    var c1 = echarts.init(el1);
+    c1.setOption({tooltip:{trigger:"axis",backgroundColor:"#14141e",borderColor:"rgba(212,175,55,.4)",textStyle:{color:"#eae6dc"}},grid:{left:40,right:14,top:18,bottom:30},
+      xAxis:{type:"value",axisLabel:{color:"#a39e90"},splitLine:{lineStyle:{color:"rgba(212,175,55,.08)"}}},
+      yAxis:{type:"category",data:LINES.map(function(l){return l.name}),axisLabel:{color:"#a39e90",fontSize:10}},
+      series:[{type:"bar",data:LINES.map(function(l){return l.value}),barWidth:14,itemStyle:{color:{type:"linear",x:0,y:0,x2:1,y2:0,colorStops:[{offset:0,color:"#8a6d1f"},{offset:1,color:"#f0d68a"}]},borderRadius:4},label:{show:true,position:"right",color:"#f0d68a",fontSize:10}}]});
+    window.addEventListener("resize", function(){c1.resize()});
+  }
+  var el2 = document.getElementById("chartPrice");
+  if(el2 && window.echarts){
+    var c2 = echarts.init(el2);
+    c2.setOption({tooltip:{trigger:"axis",backgroundColor:"#14141e",borderColor:"rgba(212,175,55,.4)",textStyle:{color:"#eae6dc"}},grid:{left:46,right:14,top:18,bottom:30},
+      xAxis:{type:"category",data:PRICES.map(function(_,i){return i+1}),axisLabel:{show:false},axisTick:{show:false}},
+      yAxis:{type:"value",axisLabel:{color:"#a39e90"},splitLine:{lineStyle:{color:"rgba(212,175,55,.08)"}}},
+      series:[{type:"line",data:PRICES,smooth:true,symbol:"circle",symbolSize:5,lineStyle:{color:"#d4af37",width:2},itemStyle:{color:"#f0d68a"},areaStyle:{color:"rgba(212,175,55,.14)"}}]});
+    window.addEventListener("resize", function(){c2.resize()});
+  }
+})();
+</script>
+</body>
+</html>

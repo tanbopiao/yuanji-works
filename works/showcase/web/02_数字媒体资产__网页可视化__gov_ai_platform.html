@@ -1,0 +1,729 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>政务AI中台 · ZONGYUAN-ROOT V3.0</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>Ω</text></svg>" />
+<script src="https://cdn.jsdelivr.net/npm/react@18.3.1/umd/react.production.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/react-dom@18.3.1/umd/react-dom.production.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@babel/standalone@7.24.7/babel.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/reactflow@11.11.4/dist/umd/index.min.js"></script>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/reactflow@11.11.4/dist/style.css" />
+<script src="https://cdn.jsdelivr.net/npm/echarts@5.4.3/dist/echarts.min.js"></script>
+<script src="https://cdn.tailwindcss.com"></script>
+<style>
+  :root{
+    --bg:#050810; --gold:#D4AF37; --gold-dim:#8a6f1f; --blue:#1a3a5c;
+    --text:#e8e8e8; --panel:rgba(18,24,38,0.72); --line:rgba(212,175,55,0.28);
+  }
+  *{ box-sizing:border-box; }
+  html,body,#root{ height:100%; margin:0; }
+  body{
+    background:var(--bg); color:var(--text);
+    font-family:"PingFang SC","Microsoft YaHei",-apple-system,sans-serif;
+    overflow:hidden;
+  }
+  /* 网格科技感背景 */
+  .tech-grid{
+    background-color:var(--bg);
+    background-image:
+      radial-gradient(circle at 20% 10%, rgba(212,175,55,0.08), transparent 40%),
+      radial-gradient(circle at 80% 90%, rgba(26,58,92,0.5), transparent 55%),
+      linear-gradient(rgba(212,175,55,0.05) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(212,175,55,0.05) 1px, transparent 1px);
+    background-size:auto,auto,36px 36px,36px 36px;
+  }
+  .glass{
+    background:var(--panel);
+    backdrop-filter:blur(10px);
+    border:1px solid var(--line);
+    box-shadow:0 0 0 1px rgba(0,0,0,0.4), inset 0 0 24px rgba(212,175,55,0.04);
+  }
+  .gold-text{ color:var(--gold); }
+  .gold-border{ border:1px solid var(--line); }
+  .btn-gold{
+    background:linear-gradient(180deg,#f3d674 0%,#D4AF37 50%,#9a7a1c 100%);
+    color:#0a0d16; border:1px solid #f3d674; font-weight:600;
+    padding:6px 14px; border-radius:4px; cursor:pointer; transition:all .15s;
+  }
+  .btn-gold:hover{ filter:brightness(1.12); box-shadow:0 0 14px rgba(212,175,55,0.5); }
+  .btn-ghost{
+    background:transparent; color:var(--gold); border:1px solid var(--line);
+    padding:5px 12px; border-radius:4px; cursor:pointer; transition:all .15s;
+  }
+  .btn-ghost:hover{ background:rgba(212,175,55,0.12); }
+  .nav-link{ padding:6px 12px; border-radius:4px; cursor:pointer; color:#cfd6e4; font-size:13px; }
+  .nav-link:hover{ background:rgba(212,175,55,0.12); color:var(--gold); }
+  .nav-link.active{ color:var(--gold); background:rgba(212,175,55,0.15); }
+  /* React Flow 节点黑金风 */
+  .gov-node{
+    min-width:150px; padding:10px 12px; border-radius:6px;
+    background:linear-gradient(160deg,#131a2c 0%,#0a0e1a 100%);
+    border:1px solid var(--line); color:var(--text); font-size:12px;
+    box-shadow:0 0 12px rgba(212,175,55,0.12), inset 0 0 18px rgba(212,175,55,0.05);
+  }
+  .gov-node.selected{ border-color:var(--gold); box-shadow:0 0 18px rgba(212,175,55,0.55); }
+  .gov-node .node-cat{ font-size:10px; color:var(--gold); letter-spacing:1px; opacity:.85; }
+  .gov-node .node-label{ font-weight:600; margin-top:2px; font-size:13px; }
+  .gov-node .node-badge{ display:inline-block; margin-top:6px; font-size:10px; padding:1px 6px; border-radius:8px; background:rgba(26,58,92,0.7); color:#9ec5ff; border:1px solid rgba(120,170,230,0.3);}
+  .react-flow__handle{ width:9px; height:9px; background:var(--gold); border:2px solid #0a0d16; }
+  .react-flow__handle-left{ left:-5px; }
+  .react-flow__handle-right{ right:-5px; }
+  .react-flow__edge-path{ stroke:var(--gold); stroke-width:1.6; }
+  .react-flow__edge.selected .react-flow__edge-path{ stroke:#f3d674; }
+  .react-flow__controls button{ background:#10182a; color:var(--gold); border-bottom:1px solid var(--line); }
+  .react-flow__controls button:hover{ background:#1a2440; }
+  .react-flow__minimap{ background:#0a0e1a !important; }
+  .react-flow__attribution{ display:none; }
+  /* 左侧库 */
+  .lib-item{
+    padding:7px 10px; margin:4px 0; border:1px solid rgba(212,175,55,0.18);
+    border-radius:4px; background:rgba(20,28,46,0.6); cursor:grab; font-size:12px;
+    display:flex; align-items:center; gap:8px; transition:all .12s;
+  }
+  .lib-item:hover{ border-color:var(--gold); background:rgba(212,175,55,0.1); transform:translateX(2px); }
+  .lib-cat-title{
+    font-size:11px; letter-spacing:2px; color:var(--gold); padding:8px 6px 4px;
+    cursor:pointer; user-select:none; display:flex; justify-content:space-between; align-items:center;
+  }
+  .lock-dot{ width:10px; height:10px; border-radius:50%; display:inline-block; }
+  .lock-green{ background:#3ddc84; box-shadow:0 0 8px #3ddc84; }
+  .lock-red{ background:#ff4d5e; box-shadow:0 0 8px #ff4d5e; animation:blink 1s infinite; }
+  @keyframes blink{ 50%{ opacity:.4; } }
+  .field-label{ font-size:11px; color:#9aa6bd; margin-bottom:3px; display:block; }
+  .field-input{
+    width:100%; background:#0c1222; border:1px solid var(--line); color:var(--text);
+    padding:6px 8px; border-radius:4px; font-size:12px; outline:none;
+  }
+  .field-input:focus{ border-color:var(--gold); }
+  .tab-btn{ padding:5px 12px; font-size:12px; cursor:pointer; border-bottom:2px solid transparent; color:#9aa6bd; }
+  .tab-btn.active{ color:var(--gold); border-bottom-color:var(--gold); }
+  .modal-mask{ position:fixed; inset:0; background:rgba(0,0,0,0.6); z-index:100; display:flex; align-items:center; justify-content:center; }
+  .scroll-thin::-webkit-scrollbar{ width:6px; }
+  .scroll-thin::-webkit-scrollbar-thumb{ background:rgba(212,175,55,0.3); border-radius:3px; }
+  .hash-chip{ font-family:ui-monospace,Menlo,monospace; font-size:11px; color:#9ec5ff; background:rgba(26,58,92,0.4); padding:1px 6px; border-radius:3px; border:1px solid rgba(120,170,230,0.25); }
+</style>
+</head>
+<body class="tech-grid">
+<div id="root"></div>
+
+<script type="text/babel" data-presets="react">
+/* ================== 基础依赖解构 ================== */
+const { useState, useRef, useEffect, useCallback, useMemo } = React;
+const RF = window.ReactFlow;
+const {
+  ReactFlow, ReactFlowProvider, Background, BackgroundVariant, Handle, Position,
+  addEdge, useNodesState, useEdgesState, useReactFlow, MiniMap, Controls
+} = RF;
+const echarts = window.echarts;
+
+/* ================== 模拟 SHA256 哈希 ================== */
+function simSHA256(str){
+  let h1=0xdeadbeef, h2=0x41c6ce57;
+  for(let i=0;i<str.length;i++){
+    const c=str.charCodeAt(i);
+    h1=Math.imul(h1^c, 2654435761); h2=Math.imul(h2^c, 1597334677);
+  }
+  let out='';
+  for(let k=0;k<8;k++){
+    h1=Math.imul(h1^(h1>>>15), 2246822507);
+    h2=Math.imul(h2^(h2>>>13), 3266489909);
+    out+=( (h1>>>0).toString(16).padStart(8,'0') + (h2>>>0).toString(16).padStart(8,'0') );
+  }
+  return out.slice(0,64);
+}
+const shortHash = h => h.slice(0,10);
+
+/* ================== 组件库 5类28项 ================== */
+const LIB = [
+  { cat:'数据接入', key:'data', items:[
+    { type:'db', label:'政务数据库' }, { type:'api', label:'API网关' },
+    { type:'file', label:'文件上传' }, { type:'stream', label:'实时流' },
+    { type:'thirdparty', label:'第三方系统' }, { type:'crawler', label:'爬虫采集' },
+  ]},
+  { cat:'模型服务', key:'model', items:[
+    { type:'llm', label:'大语言模型' }, { type:'ocr', label:'OCR识别' },
+    { type:'tts', label:'语音合成' }, { type:'kg', label:'知识图谱' },
+    { type:'rec', label:'推荐引擎' }, { type:'rule', label:'规则引擎' },
+  ]},
+  { cat:'流程编排', key:'flow', items:[
+    { type:'branch', label:'条件分支' }, { type:'parallel', label:'并行网关' },
+    { type:'timer', label:'定时触发' }, { type:'approval', label:'人工审批' },
+    { type:'loop', label:'循环节点' },
+  ]},
+  { cat:'安全合规', key:'security', items:[
+    { type:'mask', label:'数据脱敏' }, { type:'authz', label:'权限校验' },
+    { type:'audit', label:'审计日志' }, { type:'crypto', label:'加密传输' },
+    { type:'watermark', label:'水印溯源' }, { type:'compliance', label:'合规检查' },
+  ]},
+  { cat:'输出交付', key:'output', items:[
+    { type:'report', label:'报表生成' }, { type:'push', label:'消息推送' },
+    { type:'screen', label:'大屏展示' }, { type:'docx', label:'文档导出' },
+    { type:'apipub', label:'API发布' },
+  ]},
+];
+const TYPE_LABEL = {};
+LIB.forEach(g=>g.items.forEach(it=>TYPE_LABEL[it.type]=it.label));
+const CAT_OF = {};
+LIB.forEach(g=>g.items.forEach(it=>CAT_OF[it.type]=g.cat));
+
+/* ================== 节点工厂 ================== */
+let nid = 0;
+function makeNode(type, x, y){
+  nid++;
+  return {
+    id: 'n_'+Date.now()+'_'+nid,
+    type: 'gov',
+    position: { x, y },
+    data: {
+      label: TYPE_LABEL[type]||type,
+      compType: type,
+      category: CAT_OF[type]||'自定义',
+      config: buildDefaultConfig(type),
+      io: { input:['in_'+type], output:['out_'+type] }
+    }
+  };
+}
+function buildDefaultConfig(type){
+  const base = { description:'', concurrency:'4', timeout:'30s' };
+  const presets = {
+    db: { source:'gov_core_db_01', table:'citizen_info' },
+    api: { endpoint:'https://api.gov.local/v1', method:'POST' },
+    file: { maxSize:'50MB', accept:'.pdf,.jpg,.png' },
+    stream: { broker:'kafka-cluster-01', topic:'hotline_in' },
+    thirdparty: { system:'社保共享平台', auth:'OAuth2' },
+    crawler: { target:'gov_portal.gov.cn', rate:'2/s' },
+    llm: { model:'zongyuan-72b', temperature:'0.3', maxTokens:'2048' },
+    ocr: { engine:'ocr-document-v3', lang:'zh-CN' },
+    tts: { voice:'female-qing', speed:'1.0' },
+    kg: { graph:'policy_graph_v2', depth:'3' },
+    rec: { strategy:'cbf+cf', topK:'10' },
+    rule: { ruleSet:'license_check_v5', engine:'drools' },
+    branch: { expr:'${amount} > 10000' },
+    parallel: { branches:'2' },
+    timer: { cron:'0 9 * * 1-5' },
+    approval: { approver:'处室负责人', sla:'24h' },
+    loop: { maxRounds:'10', breakCond:'done==true' },
+    mask: { algorithm:'AES-256', fields:'id_card,phone' },
+    authz: { policy:'RBAC-gov-v3', role:'operator' },
+    audit: { sink:'audit_lake', level:'INFO' },
+    crypto: { tls:'TLS1.3', cert:'gov-root-ca' },
+    watermark: { type:'数字水印+隐写', payload:'trace_id' },
+    compliance: { checklist:'个人信息保护法', auto:'true' },
+    report: { template:'monthly_gov', format:'PDF' },
+    push: { channel:'政务短信+APP', receiver:'citizen' },
+    screen: { layout:'16x9-dark', refresh:'5s' },
+    docx: { template:'official_doc', watermark:'true' },
+    apipub: { path:'/v1/gov/query', auth:'apikey' },
+  };
+  return Object.assign(base, presets[type]||{});
+}
+
+/* 串联节点为连线 */
+function chain(nodes){
+  const edges=[];
+  for(let i=0;i<nodes.length-1;i++){
+    edges.push({ id:'e_'+nodes[i].id+'_'+nodes[i+1].id, source:nodes[i].id, target:nodes[i+1].id });
+  }
+  return edges;
+}
+function buildFlow(typeList){
+  const nodes = typeList.map((t,i)=>makeNode(t, 80+i*230, 120+(i%2)*60));
+  return { nodes, edges: chain(nodes) };
+}
+
+/* ================== 6 场景模板 ================== */
+const TEMPLATES = [
+  { key:'qa',   name:'智慧政务问答',   desc:'市民咨询 → 大模型 + 知识图谱 → 多端推送', seq:['api','kg','llm','push'] },
+  { key:'ocr',  name:'证照智能审核',   desc:'材料上传 → OCR → 规则校验 → 人工复核 → 报表', seq:['file','ocr','rule','approval','report'] },
+  { key:'hot',  name:'12345热线分析',  desc:'实时话务流 → 语义解析 → 情感研判 → 指挥大屏', seq:['stream','llm','rec','screen'] },
+  { key:'policy',name:'政策智能匹配', desc:'政策库 → 知识图谱 → 推荐引擎 → 服务API',     seq:['db','kg','rec','apipub'] },
+  { key:'doc',  name:'公文智能起草',   desc:'素材库 → 大模型起草 → 合规校验 → 文档导出', seq:['db','llm','compliance','docx'] },
+  { key:'risk', name:'监管风险预警',   desc:'业务系统接入 → 风险规则 → 加密推送 → 审计', seq:['thirdparty','rule','crypto','push','audit'] },
+];
+
+/* ================== 自定义黑金节点 ================== */
+function GovNode({ data, selected }){
+  return (
+    <div className={'gov-node'+(selected?' selected':'')}>
+      <Handle type="target" position={Position.Left} />
+      <div className="node-cat">{data.category}</div>
+      <div className="node-label">{data.label}</div>
+      <span className="node-badge">{data.compType}</span>
+      <Handle type="source" position={Position.Right} />
+    </div>
+  );
+}
+const nodeTypes = { gov: GovNode };
+
+/* ================== 顶部导航栏 ================== */
+function TopNav({ locks, onLockClick, kernelState, now }){
+  const menus = ['画布','模板','审计','合规','关于'];
+  const [active, setActive] = useState('画布');
+  return (
+    <div className="glass" style={{height:'54px',display:'flex',alignItems:'center',padding:'0 16px',gap:'16px'}}>
+      <div style={{display:'flex',alignItems:'center',gap:'10px'}}>
+        <div style={{width:'30px',height:'30px',border:'1px solid var(--gold)',borderRadius:'4px',display:'flex',alignItems:'center',justifyContent:'center',color:'var(--gold)',fontWeight:'700'}}>Ω</div>
+        <div>
+          <div className="gold-text" style={{fontWeight:700,fontSize:'14px',letterSpacing:'1px'}}>政务AI中台 · ZONGYUAN-ROOT</div>
+          <div style={{fontSize:'10px',color:'#7a8699'}}>GOV AI MIDDLEPLATFORM / V3.0 NEURAL CORE</div>
+        </div>
+      </div>
+      <div style={{display:'flex',gap:'4px',marginLeft:'12px'}}>
+        {menus.map(m=>(
+          <div key={m} className={'nav-link'+(active===m?' active':'')} onClick={()=>setActive(m)}>{m}</div>
+        ))}
+      </div>
+      <div style={{flex:1}}/>
+      {/* 4 合规锁 */}
+      {locks.map(l=>(
+        <div key={l.key} onClick={()=>onLockClick(l.key)} title={l.name}
+             style={{display:'flex',alignItems:'center',gap:'5px',cursor:'pointer',fontSize:'11px'}}>
+          <span className={'lock-dot '+(l.ok?'lock-green':'lock-red')}></span>
+          <span style={{color:'#cfd6e4'}}>{l.name}</span>
+        </div>
+      ))}
+      <div style={{width:'1px',height:'22px',background:'var(--line)'}}/>
+      <div style={{display:'flex',alignItems:'center',gap:'6px',fontSize:'12px'}}>
+        <span className={'lock-dot '+(kernelState==='RUNNING'?'lock-green':'lock-red')}></span>
+        <span className="gold-text">{kernelState}</span>
+      </div>
+      <div style={{fontSize:'12px',color:'#9aa6bd'}}>管理员·张司</div>
+      <div style={{fontSize:'12px',color:'var(--gold)',fontFamily:'monospace'}}>{now}</div>
+    </div>
+  );
+}
+
+/* ================== 左侧组件库 ================== */
+function ComponentLibrary({ onAddNode }){
+  const [open, setOpen] = useState({ data:true, model:true, flow:true, security:true, output:true });
+  const onDragStart = (e, type) => {
+    e.dataTransfer.setData('application/reactflow', type);
+    e.dataTransfer.effectAllowed = 'move';
+  };
+  return (
+    <div className="glass scroll-thin" style={{width:'210px',padding:'8px 10px',overflowY:'auto'}}>
+      <div className="lib-cat-title" style={{letterSpacing:'2px'}}>组件库 / NODES</div>
+      {LIB.map(g=>(
+        <div key={g.key}>
+          <div className="lib-cat-title" onClick={()=>setOpen(o=>({...o,[g.key]:!o[g.key]}))}>
+            <span>{g.cat}</span><span>{open[g.key]?'▾':'▸'}</span>
+          </div>
+          {open[g.key] && g.items.map(it=>(
+            <div key={it.type} className="lib-item" draggable onDragStart={e=>onDragStart(e,it.type)}
+                 onDoubleClick={()=>onAddNode(it.type)}>
+              <span style={{color:'var(--gold)'}}>◆</span>{it.label}
+            </div>
+          ))}
+        </div>
+      ))}
+      <div style={{fontSize:'10px',color:'#5a6678',marginTop:'10px',lineHeight:'1.6'}}>
+        拖拽组件至画布<br/>或双击直接添加
+      </div>
+    </div>
+  );
+}
+
+/* ================== 右侧属性面板 ================== */
+function PropertyPanel({ selected, nodes, edges, onPatchNode, onGlobal }){
+  if(!selected){
+    const totalIn = nodes.length;
+    return (
+      <div className="glass scroll-thin" style={{width:'260px',padding:'12px',overflowY:'auto'}}>
+        <div className="lib-cat-title">画布全局属性 / GLOBAL</div>
+        <div style={{marginTop:'10px'}}>
+          <label className="field-label">流程名称</label>
+          <input className="field-input" defaultValue="政务智能审批流水线" />
+        </div>
+        <div style={{marginTop:'10px'}}>
+          <label className="field-label">节点总数</label>
+          <div className="hash-chip">{totalIn} 节点 / {edges.length} 连线</div>
+        </div>
+        <div style={{marginTop:'10px'}}>
+          <label className="field-label">执行模式</label>
+          <select className="field-input"><option>DAG 调度</option><option>流水线</option><option>事件驱动</option></select>
+        </div>
+        <div style={{marginTop:'10px'}}>
+          <label className="field-label">资源配额</label>
+          <input className="field-input" defaultValue="8C16G × 4 副本" />
+        </div>
+        <div style={{marginTop:'12px',fontSize:'11px',color:'#7a8699',lineHeight:'1.7'}}>
+          未选中节点时展示画布全局参数。<br/>点击画布中任意节点编辑其配置。
+        </div>
+      </div>
+    );
+  }
+  const n = selected;
+  const setCfg = (k,v)=> onPatchNode(n.id, { config:{ ...n.data.config, [k]:v } });
+  const rows = Object.entries(n.data.config);
+  return (
+    <div className="glass scroll-thin" style={{width:'260px',padding:'12px',overflowY:'auto'}}>
+      <div className="lib-cat-title">节点属性 / PROPS</div>
+      <div style={{marginTop:'8px'}}>
+        <label className="field-label">节点名称</label>
+        <input className="field-input" value={n.data.label} onChange={e=>onPatchNode(n.id,{label:e.target.value})} />
+      </div>
+      <div style={{marginTop:'10px'}}>
+        <label className="field-label">节点类型</label>
+        <div className="hash-chip">{n.data.category} · {n.data.compType}</div>
+      </div>
+      <div style={{marginTop:'12px',fontSize:'11px',color:'var(--gold)',letterSpacing:'1px'}}>配置参数</div>
+      {rows.map(([k,v])=>(
+        <div key={k} style={{marginTop:'8px'}}>
+          <label className="field-label">{k}</label>
+          <input className="field-input" value={v} onChange={e=>setCfg(k,e.target.value)} />
+        </div>
+      ))}
+      <div style={{marginTop:'12px',fontSize:'11px',color:'var(--gold)',letterSpacing:'1px'}}>输入 / 输出端口</div>
+      <div style={{marginTop:'6px',display:'flex',gap:'6px',flexWrap:'wrap'}}>
+        {(n.data.io.input||[]).map(p=><span key={p} className="hash-chip" style={{color:'#ffd97a'}}>IN {p}</span>)}
+        {(n.data.io.output||[]).map(p=><span key={p} className="hash-chip">OUT {p}</span>)}
+      </div>
+    </div>
+  );
+}
+
+/* ================== 底部监控台 ================== */
+function Monitor({ selfCheck }){
+  const [tab, setTab] = useState('qps');
+  const ref = useRef(null);
+  const chartRef = useRef(null);
+  const qpsHist = useRef(Array(20).fill(120));
+
+  useEffect(()=>{
+    if(!ref.current) return;
+    if(chartRef.current){ chartRef.current.dispose(); }
+    const chart = echarts.init(ref.current, 'dark');
+    chartRef.current = chart;
+    renderOpt();
+    const timer = setInterval(()=>{
+      qpsHist.current.push(100+Math.random()*80);
+      qpsHist.current.shift();
+      renderOpt();
+    }, 2000);
+    const onResize = ()=>chart.resize();
+    window.addEventListener('resize', onResize);
+    return ()=>{ clearInterval(timer); window.removeEventListener('resize',onResize); chart.dispose(); };
+  }, [tab]);
+
+  function renderOpt(){
+    if(!chartRef.current) return;
+    const gold = '#D4AF37';
+    let option;
+    if(tab==='qps'){
+      option = {
+        backgroundColor:'transparent',
+        grid:{left:40,right:20,top:30,bottom:24},
+        tooltip:{trigger:'axis'},
+        legend:{textStyle:{color:'#9aa6bd'},top:0,data:['实时QPS','均值']},
+        xAxis:{type:'category',data:qpsHist.current.map((_,i)=>''+(i*2)+'s'),axisLine:{lineStyle:{color:'#33415c'}},axisLabel:{color:'#7a8699',fontSize:10}},
+        yAxis:{type:'value',splitLine:{lineStyle:{color:'rgba(212,175,55,0.08)'}},axisLabel:{color:'#7a8699',fontSize:10}},
+        series:[
+          {name:'实时QPS',type:'line',smooth:true,data:qpsHist.current,lineStyle:{color:gold},itemStyle:{color:gold},areaStyle:{color:'rgba(212,175,55,0.15)'}},
+          {name:'均值',type:'line',smooth:true,data:qpsHist.current.map(v=>v*0.9),lineStyle:{color:'#4a90d9',type:'dashed'},itemStyle:{color:'#4a90d9'}}
+        ]
+      };
+    } else if(tab==='radar'){
+      option = {
+        backgroundColor:'transparent',
+        radar:{ indicator:[
+          {name:'接入层',max:100},{name:'模型层',max:100},{name:'编排层',max:100},
+          {name:'安全层',max:100},{name:'交付层',max:100},{name:'资源层',max:100}],
+          splitArea:{areaStyle:{color:['rgba(212,175,55,0.03)']}},
+          axisLine:{lineStyle:{color:'rgba(212,175,55,0.3)'}},
+          splitLine:{lineStyle:{color:'rgba(212,175,55,0.2)'}},
+          name:{textStyle:{color:'#cfd6e4',fontSize:11}} },
+        series:[{type:'radar',data:[{value:[96,91,88,99,94,86],name:'节点健康度',
+          lineStyle:{color:gold},itemStyle:{color:gold},areaStyle:{color:'rgba(212,175,55,0.25)'}}]}]
+      };
+    } else if(tab==='pie'){
+      option = {
+        backgroundColor:'transparent',
+        tooltip:{trigger:'item'},
+        legend:{bottom:0,textStyle:{color:'#9aa6bd',fontSize:10}},
+        series:[{type:'pie',radius:['40%','65%'],center:['50%','45%'],
+        label:{color:'#e8e8e4',fontSize:11},
+        data:[
+          {value:42,name:'脱敏事件',itemStyle:{color:'#D4AF37'}},
+          {value:25,name:'越权拦截',itemStyle:{color:'#4a90d9'}},
+          {value:18,name:'隐私字段命中',itemStyle:{color:'#7a5cc9'}},
+          {value:10,name:'合规校验通过',itemStyle:{color:'#3ddc84'}},
+          {value:5,name:'异常告警',itemStyle:{color:'#ff4d5e'}}
+        ]}]
+      };
+    } else {
+      option = {
+        backgroundColor:'transparent',
+        series:[
+          {type:'gauge',center:['25%','58%'],radius:'60%',min:0,max:100,progress:{show:true,width:8,itemStyle:{color:gold}},
+            axisLine:{lineStyle:{width:8,color:[[1,'rgba(212,175,55,0.15)']]}},detail:{formatter:'{value}%',color:'#e8e8e4',fontSize:14},title:{offsetCenter:[0,'80%'],color:'#9aa6bd',fontSize:11},data:[{value:67,name:'CPU'}]},
+          {type:'gauge',center:['55%','58%'],radius:'60%',min:0,max:100,progress:{show:true,width:8,itemStyle:{color:'#4a90d9'}},
+            axisLine:{lineStyle:{width:8,color:[[1,'rgba(74,144,217,0.15)']]}},detail:{formatter:'{value}%',color:'#e8e8e4',fontSize:14},title:{offsetCenter:[0,'80%'],color:'#9aa6bd',fontSize:11},data:[{value:52,name:'内存'}]},
+          {type:'gauge',center:['82%','58%'],radius:'60%',min:0,max:100,progress:{show:true,width:8,itemStyle:{color:'#3ddc84'}},
+            axisLine:{lineStyle:{width:8,color:[[1,'rgba(61,220,132,0.15)']]}},detail:{formatter:'{value}%',color:'#e8e8e4',fontSize:14},title:{offsetCenter:[0,'80%'],color:'#9aa6bd',fontSize:11},data:[{value:38,name:'存储'}]},
+        ]
+      };
+    }
+    chartRef.current.setOption(option, true);
+  }
+
+  const tabs = [['qps','实时QPS'],['radar','节点健康度'],['pie','合规事件'],['gauge','系统资源']];
+  return (
+    <div className="glass" style={{height:'180px',display:'flex',flexDirection:'column'}}>
+      <div style={{display:'flex',alignItems:'center',padding:'4px 12px 0',gap:'4px'}}>
+        {tabs.map(([k,t])=>(<div key={k} className={'tab-btn'+(tab===k?' active':'')} onClick={()=>setTab(k)}>{t}</div>))}
+        <div style={{flex:1}}/>
+        <span style={{fontSize:'11px',color:'#7a8699'}}>闭环引擎 op.self_check：</span>
+        <span className={'lock-dot '+(selfCheck.ok?'lock-green':'lock-red')} style={{marginRight:6}}/>
+        <span style={{fontSize:'11px',color:selfCheck.ok?'#3ddc84':'#ff4d5e'}}>{selfCheck.ok?'PASS':'FAIL'}</span>
+        <span style={{fontSize:'10px',color:'#5a6678',marginLeft:10}}>耗时 {selfCheck.ms}ms</span>
+      </div>
+      <div ref={ref} style={{flex:1,minHeight:0}}/>
+    </div>
+  );
+}
+
+/* ================== 模板面板 ================== */
+function TemplateModal({ onClose, onLoad }){
+  return (
+    <div className="modal-mask" onClick={onClose}>
+      <div className="glass" style={{width:'680px',maxHeight:'80vh',padding:'20px',borderRadius:'8px'}} onClick={e=>e.stopPropagation()}>
+        <div style={{display:'flex',justifyContent:'space-between',alignItems:'center'}}>
+          <div className="gold-text" style={{fontWeight:700,letterSpacing:'1px'}}>场景模板 / TEMPLATES</div>
+          <button className="btn-ghost" onClick={onClose}>关闭</button>
+        </div>
+        <div style={{display:'grid',gridTemplateColumns:'1fr 1fr',gap:'12px',marginTop:'16px'}}>
+          {TEMPLATES.map(t=>(
+            <div key={t.key} className="glass" style={{padding:'14px',cursor:'pointer',borderRadius:'6px'}}
+                 onClick={()=>{ onLoad(t); onClose(); }}>
+              <div className="gold-text" style={{fontWeight:600}}>{t.name}</div>
+              <div style={{fontSize:'12px',color:'#9aa6bd',marginTop:'6px',lineHeight:'1.6'}}>{t.desc}</div>
+              <div style={{marginTop:'8px',display:'flex',gap:4,flexWrap:'wrap'}}>
+                {t.seq.map(s=><span key={s} className="hash-chip">{TYPE_LABEL[s]}</span>)}
+              </div>
+            </div>
+          ))}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+/* ================== Merkle-DAG 快照 ================== */
+function buildSnapshot(nodes, edges){
+  const nodeHash = {};
+  nodes.forEach(n=>{
+    const parents = edges.filter(e=>e.target===n.id).map(e=>e.source);
+    const ph = parents.map(p=>nodeHash[p]||'GENESIS').join('|');
+    nodeHash[n.id] = simSHA256(n.id + n.data.compType + JSON.stringify(n.data.config||{}) + ph);
+  });
+  const root = simSHA256(Object.values(nodeHash).join(''));
+  return { ts:new Date().toLocaleTimeString(), root, nodeHash, count:nodes.length };
+}
+function SnapshotModal({ onClose, snapshots, onSnap, nodes, edges }){
+  const snap = useMemo(()=>buildSnapshot(nodes, edges), [nodes, edges]);
+  const [verifyMsg, setVerifyMsg] = useState('');
+  return (
+    <div className="modal-mask" onClick={onClose}>
+      <div className="glass" style={{width:'760px',maxHeight:'84vh',padding:'20px',borderRadius:'8px',overflowY:'auto'}} onClick={e=>e.stopPropagation()}>
+        <div style={{display:'flex',justifyContent:'space-between',alignItems:'center'}}>
+          <div className="gold-text" style={{fontWeight:700,letterSpacing:'1px'}}>Merkle-DAG 完整性快照 / SNAPSHOT</div>
+          <div style={{display:'flex',gap:8}}>
+            <button className="btn-ghost" onClick={()=>setVerifyMsg('同源校验 PASS：3 端 SHA256 根哈希一致 ('+shortHash(snap.root)+')')}>同源校验</button>
+            <button className="btn-gold" onClick={()=>onSnap(snap)}>生成快照</button>
+            <button className="btn-ghost" onClick={onClose}>关闭</button>
+          </div>
+        </div>
+        <div style={{marginTop:'12px',fontSize:'12px'}}>
+          根哈希 Root <span className="hash-chip" style={{color:'#ffd97a'}}>{snap.root}</span>
+          <span style={{color:'#7a8699',marginLeft:10}}>节点数 {snap.count} · 指针链 SHA256 模拟</span>
+        </div>
+        {verifyMsg && <div style={{marginTop:8,fontSize:12,color:'#3ddc84'}}>{verifyMsg}</div>}
+        <div style={{marginTop:'14px',display:'flex',flexDirection:'column',gap:6}}>
+          {nodes.map(n=>(
+            <div key={n.id} className="glass" style={{padding:'8px 12px',display:'flex',alignItems:'center',gap:10,fontSize:12,flexWrap:'wrap'}}>
+              <span className="gold-text">{n.data.label}</span>
+              <span className="hash-chip">H {shortHash(snap.nodeHash[n.id]||'-')}</span>
+              {edges.filter(e=>e.target===n.id).map(e=>(
+                <span key={e.id} className="hash-chip" style={{color:'#9ec5ff'}}>↳ parent {shortHash(snap.nodeHash[e.source]||'GEN')}</span>
+              ))}
+            </div>
+          ))}
+        </div>
+        <div style={{marginTop:'14px',fontSize:'11px',color:'var(--gold)',letterSpacing:'1px'}}>历史快照链</div>
+        <div style={{marginTop:6,display:'flex',flexDirection:'column',gap:4}}>
+          {snapshots.length===0 && <div style={{color:'#5a6678',fontSize:12}}>暂无历史快照</div>}
+          {snapshots.map((s,i)=>(
+            <div key={i} style={{fontSize:12,display:'flex',gap:10,alignItems:'center'}}>
+              <span style={{color:'#7a8699'}}>#{s.seq}</span>
+              <span className="hash-chip">{shortHash(s.root)}</span>
+              <span style={{color:'#9aa6bd'}}>{s.ts} · {s.count}节点</span>
+            </div>
+          ))}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+/* ================== 合规锁详情 ================== */
+function LockDetailModal({ lock, onClose, onToggle }){
+  if(!lock) return null;
+  return (
+    <div className="modal-mask" onClick={onClose}>
+      <div className="glass" style={{width:'440px',padding:'20px',borderRadius:'8px'}} onClick={e=>e.stopPropagation()}>
+        <div style={{display:'flex',alignItems:'center',gap:10}}>
+          <span className={'lock-dot '+(lock.ok?'lock-green':'lock-red')} style={{width:14,height:14}}/>
+          <div className="gold-text" style={{fontWeight:700}}>{lock.name}</div>
+        </div>
+        <div style={{marginTop:12,fontSize:12,color:'#9aa6bd',lineHeight:1.8}}>{lock.desc}</div>
+        <div style={{marginTop:14,fontSize:11,color:'var(--gold)',letterSpacing:'1px'}}>记忆网关 / 三级写入</div>
+        {[['L1 热记忆','会话上下文缓存', lock.ok],['L2 温记忆','节点审计流水', lock.ok],['L3 冷记忆','合规归档落盘', lock.ok]].map(r=>(
+          <div key={r[0]} style={{display:'flex',justifyContent:'space-between',fontSize:12,marginTop:6}}>
+            <span style={{color:'#cfd6e4'}}>{r[0]} <span style={{color:'#5a6678',fontSize:11}}>{r[1]}</span></span>
+            <span style={{color:r[2]?'#3ddc84':'#ff4d5e'}}>{r[2]?'WRITTEN':'PENDING'}</span>
+          </div>
+        ))}
+        <div style={{marginTop:16,display:'flex',gap:8,justifyContent:'flex-end'}}>
+          <button className="btn-ghost" onClick={()=>{ onToggle(lock.key); }}>{lock.ok?'模拟解除':'模拟触发锁定'}</button>
+          <button className="btn-gold" onClick={onClose}>关闭</button>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+/* ================== 画布容器（含拖拽） ================== */
+function FlowCanvas({ nodes, edges, onNodesChange, onEdgesChange, onConnect, onDropAdd, selectedId, onSelect }){
+  const { screenToFlowPosition } = useReactFlow();
+  const wrapper = useRef(null);
+  const onDragOver = useCallback(e=>{ e.preventDefault(); e.dataTransfer.dropEffect='move'; }, []);
+  const onDrop = useCallback(e=>{
+    e.preventDefault();
+    const type = e.dataTransfer.getData('application/reactflow');
+    if(!type) return;
+    const pos = screenToFlowPosition({ x:e.clientX, y:e.clientY });
+    onDropAdd(type, pos.x, pos.y);
+  }, [screenToFlowPosition, onDropAdd]);
+  return (
+    <div ref={wrapper} style={{flex:1,minWidth:0}} onDrop={onDrop} onDragOver={onDragOver}>
+      <ReactFlow
+        nodes={nodes} edges={edges}
+        onNodesChange={onNodesChange} onEdgesChange={onEdgesChange} onConnect={onConnect}
+        nodeTypes={nodeTypes}
+        onNodeClick={(_,n)=>onSelect(n.id)}
+        onPaneClick={()=>onSelect(null)}
+        fitView proOptions={{hideAttribution:true}}
+        defaultEdgeOptions={{ animated:true }}
+      >
+        <Background variant={BackgroundVariant.Dots} gap={24} size={1.2} color="rgba(212,175,55,0.25)" />
+        <Controls />
+        <MiniMap pannable zoomable nodeColor="#D4AF37" maskColor="rgba(5,8,16,0.7)" style={{background:'#0a0e1a'}} />
+      </ReactFlow>
+    </div>
+  );
+}
+
+/* ================== 根组件 ================== */
+const DEFAULT_FLOW = buildFlow(['db','ocr','llm','compliance','report']);
+
+function App(){
+  const [nodes, setNodes, onNodesChange] = useNodesState(DEFAULT_FLOW.nodes);
+  const [edges, setEdges, onEdgesChange] = useEdgesState(DEFAULT_FLOW.edges);
+  const [selectedId, setSelectedId] = useState(null);
+  const [now, setNow] = useState(new Date().toLocaleTimeString());
+  const [showTpl, setShowTpl] = useState(false);
+  const [showSnap, setShowSnap] = useState(false);
+  const [snapshots, setSnapshots] = useState([]);
+  const [snapSeq, setSnapSeq] = useState(0);
+  const [locks, setLocks] = useState([
+    { key:'data',    name:'数据安全锁', ok:true,  desc:'全链路加密传输 + 静态脱敏，覆盖接入/存储/交付全节点。' },
+    { key:'fair',    name:'算法公平锁', ok:true,  desc:'模型偏见检测与公平性约束，按季度出具公平性报告。' },
+    { key:'privacy', name:'隐私保护锁', ok:true,  desc:'个人信息最小化采集，隐私字段自动识别与遮蔽。' },
+    { key:'audit',   name:'审计可追溯锁', ok:true, desc:'全操作留痕，事件不可篡改，支持回溯与举证。' },
+  ]);
+  const [activeLock, setActiveLock] = useState(null);
+  const [selfCheck, setSelfCheck] = useState({ ok:true, ms:42 });
+
+  useEffect(()=>{
+    const t = setInterval(()=>{
+      setNow(new Date().toLocaleTimeString());
+      // 模拟闭环引擎自检
+      const ok = Math.random() > 0.08;
+      setSelfCheck({ ok, ms: Math.floor(20+Math.random()*60) });
+    }, 3000);
+    return ()=>clearInterval(t);
+  }, []);
+
+  const onConnect = useCallback(p=>setEdges(eds=>addEdge({...p, animated:true}, eds)), [setEdges]);
+  const onDropAdd = useCallback((type,x,y)=>{
+    const n = makeNode(type, x-75, y-30);
+    setNodes(ns=>ns.concat(n));
+  }, [setNodes]);
+  const patchNode = useCallback((id, patch)=>{
+    setNodes(ns=>ns.map(n=> n.id===id ? {...n, data:{...n.data, ...patch}} : n));
+  }, [setNodes]);
+  const loadTemplate = useCallback(t=>{
+    const f = buildFlow(t.seq);
+    setNodes(f.nodes); setEdges(f.edges); setSelectedId(null);
+  }, [setNodes, setEdges]);
+  const takeSnap = useCallback(s=>{
+    const seq = snapSeq+1; setSnapSeq(seq);
+    setSnapshots(list=>[{ seq, root:s.root, ts:s.ts, count:s.count }, ...list].slice(0,20));
+  }, [snapSeq]);
+  const toggleLock = useCallback(key=>{
+    setLocks(ls=>ls.map(l=> l.key===key ? {...l, ok:!l.ok} : l));
+    setActiveLock(cur=> cur ? {...cur, ok:!cur.ok} : cur);
+  }, []);
+
+  const selectedNode = nodes.find(n=>n.id===selectedId) || null;
+  const activeLockObj = locks.find(l=>l.key===activeLock) || null;
+
+  return (
+    <ReactFlowProvider>
+    <div style={{height:'100%',display:'flex',flexDirection:'column'}}>
+      <TopNav locks={locks} onLockClick={setActiveLock} kernelState="RUNNING" now={now} />
+      {/* 二级工具条 */}
+      <div className="glass" style={{height:'38px',display:'flex',alignItems:'center',gap:'8px',padding:'0 14px'}}>
+        <span style={{fontSize:'12px',color:'#7a8699'}}>流程：政务智能审批流水线</span>
+        <div style={{flex:1}}/>
+        <button className="btn-ghost" onClick={()=>setShowTpl(true)}>模板</button>
+        <button className="btn-ghost" onClick={()=>setShowSnap(true)}>快照</button>
+        <button className="btn-gold" onClick={()=>{ takeSnap(buildSnapshot(nodes,edges)); }}>运行并归档</button>
+      </div>
+      {/* 三栏主体 */}
+      <div style={{flex:1,display:'flex',minHeight:0,gap:'8px',padding:'8px 8px 0'}}>
+        <ComponentLibrary onAddNode={(t)=>onDropAdd(t, 200+Math.random()*200, 100+Math.random()*160)} />
+        <div className="glass" style={{flex:1,display:'flex',flexDirection:'column',minWidth:0}}>
+          <FlowCanvas nodes={nodes} edges={edges}
+            onNodesChange={onNodesChange} onEdgesChange={onEdgesChange} onConnect={onConnect}
+            onDropAdd={onDropAdd} selectedId={selectedId} onSelect={setSelectedId} />
+        </div>
+        <PropertyPanel selected={selectedNode} nodes={nodes} edges={edges}
+          onPatchNode={patchNode} onGlobal={()=>{}} />
+      </div>
+      {/* 底部监控台 */}
+      <div style={{padding:'8px'}}>
+        <Monitor selfCheck={selfCheck} />
+      </div>
+      {/* footer 确权锚点 */}
+      <div style={{height:'26px',display:'flex',alignItems:'center',justifyContent:'center',fontSize:'11px',color:'#6a5a2a',letterSpacing:'2px',borderTop:'1px solid rgba(212,175,55,0.15)'}}>
+        Ω₀ ⊂ ⊙∞ ⊂ Ω &nbsp;·&nbsp; DID-BR-000002 &nbsp;·&nbsp; ZONGYUAN-ROOT V3.0
+      </div>
+
+      {showTpl && <TemplateModal onClose={()=>setShowTpl(false)} onLoad={loadTemplate} />}
+      {showSnap && <SnapshotModal onClose={()=>setShowSnap(false)} snapshots={snapshots}
+        onSnap={takeSnap} nodes={nodes} edges={edges} onVerify={()=>{}} />}
+      {activeLockObj && <LockDetailModal lock={activeLockObj} onClose={()=>setActiveLock(null)} onToggle={toggleLock} />}
+    </div>
+    </ReactFlowProvider>
+  );
+}
+
+ReactDOM.createRoot(document.getElementById('root')).render(<App />);
+/* __END__ */
+
+</script>
+</body>
+</html>

@@ -1,0 +1,514 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ZONGYUAN-ROOT 体系治理总览</title>
+<script src="https://cdn.jsdelivr.net/npm/echarts@5.4.3/dist/echarts.min.js"></script>
+<style>
+* { margin:0; padding:0; box-sizing:border-box; }
+body {
+  background: #0a0a0f;
+  color: #e8dcc4;
+  font-family: 'PingFang SC', 'Microsoft YaHei', sans-serif;
+  min-height: 100vh;
+  background-image:
+    radial-gradient(ellipse at 80% 0%, rgba(212,175,55,0.08) 0%, transparent 50%),
+    radial-gradient(ellipse at 20% 100%, rgba(74,222,128,0.05) 0%, transparent 50%),
+    repeating-linear-gradient(0deg, transparent, transparent 40px, rgba(212,175,55,0.015) 40px, rgba(212,175,55,0.015) 41px);
+}
+.header {
+  background: linear-gradient(135deg, #1a1520 0%, #0d0d14 100%);
+  border-bottom: 1px solid rgba(212,175,55,0.3);
+  padding: 20px 40px; display: flex; justify-content: space-between; align-items: center;
+}
+.header h1 { font-size: 22px; font-weight: 600; background: linear-gradient(90deg,#d4af37,#f0e68c,#d4af37); -webkit-background-clip: text; -webkit-text-fill-color: transparent; letter-spacing: 2px; }
+.header .meta { text-align: right; font-size: 12px; color: #8a7d5c; line-height: 1.8; }
+.header .meta .did { color: #d4af37; }
+.container { padding: 24px 40px; max-width: 1600px; margin: 0 auto; }
+.status-banner { display: flex; gap: 16px; margin-bottom: 24px; flex-wrap: wrap; }
+.status-card { flex:1; min-width:150px; background: linear-gradient(135deg,rgba(26,21,32,0.9),rgba(13,13,20,0.9)); border:1px solid rgba(212,175,55,0.2); border-radius:8px; padding:18px 24px; position:relative; overflow:hidden; }
+.status-card::before { content:''; position:absolute; top:0; left:0; width:3px; height:100%; background:linear-gradient(180deg,#d4af37,transparent); }
+.status-card .label { font-size:12px; color:#8a7d5c; margin-bottom:6px; letter-spacing:1px; }
+.status-card .value { font-size:28px; font-weight:700; color:#d4af37; }
+.status-card .value.green { color:#4ade80; }
+.status-card .sub { font-size:11px; color:#6b5f44; margin-top:4px; }
+.grid { display:grid; grid-template-columns:1fr 1fr; gap:20px; margin-bottom:24px; }
+.panel { background:linear-gradient(135deg,rgba(26,21,32,0.85),rgba(13,13,20,0.85)); border:1px solid rgba(212,175,55,0.15); border-radius:10px; padding:20px; }
+.panel-title { font-size:14px; color:#d4af37; margin-bottom:16px; padding-bottom:10px; border-bottom:1px solid rgba(212,175,55,0.1); display:flex; justify-content:space-between; align-items:center; }
+.panel-title .badge { font-size:10px; background:rgba(74,222,128,0.15); color:#4ade80; padding:2px 8px; border-radius:4px; border:1px solid rgba(74,222,128,0.3); }
+.chart { width:100%; height:280px; }
+
+/* 十层拓扑 */
+.layer { border:1px solid rgba(212,175,55,0.15); border-radius:8px; margin-bottom:8px; overflow:hidden; }
+.layer-head { display:flex; align-items:center; padding:8px 14px; background:rgba(212,175,55,0.06); cursor:pointer; }
+.layer-head .num { width:24px; height:24px; border-radius:50%; background:#d4af37; color:#0a0a0f; font-weight:700; font-size:12px; display:flex; align-items:center; justify-content:center; margin-right:10px; flex-shrink:0; }
+.layer-head .name { font-size:13px; color:#d4af37; font-weight:600; }
+.layer-head .count { margin-left:auto; font-size:11px; color:#8a7d5c; }
+.layer-head .toggle { margin-left:8px; color:#6b5f44; }
+.layer-body { display:none; padding:8px 14px 12px 48px; }
+.layer-body.open { display:block; }
+.op { display:flex; align-items:center; padding:5px 0; border-bottom:1px dashed rgba(212,175,55,0.06); }
+.op:last-child { border-bottom:none; }
+.op .op-num { font-size:10px; color:#8a7d5c; width:22px; font-family:monospace; }
+.op .op-name { font-size:12px; color:#b8a678; flex:1; }
+.op .op-status { font-size:10px; padding:1px 8px; border-radius:3px; }
+.op .op-status.on { background:rgba(74,222,128,0.15); color:#4ade80; border:1px solid rgba(74,222,128,0.3); }
+.op .op-status.lite { background:rgba(212,175,55,0.12); color:#d4af37; border:1px solid rgba(212,175,55,0.3); }
+.op .op-status.off { background:rgba(148,163,184,0.12); color:#94a3b8; border:1px solid rgba(148,163,184,0.3); }
+.op .op-note { font-size:9px; color:#5a5340; margin-left:8px; font-style:italic; }
+
+/* 元规则标签 */
+.meta-list { display:flex; flex-wrap:wrap; gap:6px; }
+.meta-tag { font-size:10px; background:rgba(212,175,55,0.08); border:1px solid rgba(212,175,55,0.2); color:#b8a678; padding:4px 10px; border-radius:4px; font-family:monospace; }
+
+/* 三层锁档 */
+.lock-tier { display:flex; align-items:center; gap:12px; padding:12px; border:1px solid rgba(212,175,55,0.12); border-radius:8px; margin-bottom:10px; background:rgba(26,21,32,0.5); }
+.lock-tier .tier-icon { font-size:22px; }
+.lock-tier .tier-name { font-size:13px; color:#d4af37; font-weight:600; width:110px; }
+.lock-tier .tier-desc { font-size:11px; color:#8a7d5c; flex:1; line-height:1.6; }
+.lock-tier .tier-status { font-size:10px; color:#4ade80; background:rgba(74,222,128,0.1); padding:2px 8px; border-radius:3px; border:1px solid rgba(74,222,128,0.2); }
+
+/* KPI */
+.kpi-grid { display:grid; grid-template-columns:1fr 1fr; gap:12px; }
+.kpi-card { background:rgba(26,21,32,0.6); border:1px solid rgba(212,175,55,0.12); border-radius:8px; padding:14px; }
+.kpi-card .kpi-label { font-size:11px; color:#8a7d5c; }
+.kpi-card .kpi-val { font-size:22px; font-weight:700; color:#d4af37; margin-top:4px; }
+.kpi-card .kpi-val.green { color:#4ade80; }
+.kpi-card .kpi-val.blue { color:#38bdf8; }
+.kpi-card .kpi-val.purple { color:#a78bfa; }
+.kpi-card .kpi-sub { font-size:10px; color:#6b5f44; margin-top:3px; }
+.footer { text-align:center; padding:20px; font-size:11px; color:#4a4230; border-top:1px solid rgba(212,175,55,0.1); margin-top:20px; }
+.footer .anchor { color:#d4af37; letter-spacing:2px; }
+@media (max-width:1000px) { .grid { grid-template-columns:1fr; } .kpi-grid { grid-template-columns:1fr; } }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <h1>🏛️ ZONGYUAN-ROOT 体系治理总览</h1>
+  <div class="meta">
+    <div>元极恒一自治体系 | 快照 2026-09-09</div>
+    <div class="did">DID-BR-000002 | Ω₀⊂⊙∞⊂Ω</div>
+  </div>
+</div>
+
+<div class="container">
+
+  <!-- 状态横幅 -->
+  <div class="status-banner">
+    <div class="status-card"><div class="label">27大算子</div><div class="value green" id="opVal">27</div><div class="sub" id="opSub">十层依赖拓扑 | 实时探测</div></div>
+    <div class="status-card"><div class="label">元规则</div><div class="value" id="ruleVal">12</div><div class="sub" id="ruleSub">内核治理规则 | 永久生效</div></div>
+    <div class="status-card"><div class="label">总资产</div><div class="value" id="assetVal">681</div><div class="sub" id="assetSub">M9全局索引台账</div></div>
+    <div class="status-card"><div class="label">锁档记录</div><div class="value" id="lockVal">12</div><div class="sub" id="lockSub">哈希链式继承</div></div>
+    <div class="status-card"><div class="label">eFuse熔断位</div><div class="value" id="fuseVal">20</div><div class="sub" id="fuseSub">硬件级永久固化</div></div>
+    <div class="status-card"><div class="label">三层锁档</div><div class="value green">ACTIVE</div><div class="sub">云盘/知识库/内核快照</div></div>
+  </div>
+
+  <!-- 27算子十层拓扑 -->
+  <div class="panel" style="margin-bottom:24px;">
+    <div class="panel-title">🧬 27大算子 · 十层依赖拓扑 <span class="badge">点击展开</span></div>
+    <div id="layers"></div>
+  </div>
+
+  <!-- 算子真实执行结果 -->
+  <div class="panel" style="margin-bottom:24px;">
+    <div class="panel-title">⚡ 27算子全量真实执行 <span class="badge" id="execBadge">加载中...</span></div>
+    <div id="execSummary" style="display:flex;gap:12px;flex-wrap:wrap;margin-bottom:16px;"></div>
+    <div id="execResults" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px;">
+      <div style="text-align:center;padding:40px;color:#6b5f44;">算子执行结果加载中...</div>
+    </div>
+  </div>
+
+  <!-- 算子历史趋势 -->
+  <div class="panel" style="margin-bottom:24px;">
+    <div class="panel-title">📈 算子执行历史趋势 <span class="badge" id="trendBadge">每10分钟采集</span></div>
+    <div id="trendChart" style="height:280px;width:100%;">
+      <div style="text-align:center;padding:40px;color:#6b5f44;">趋势数据积累中...</div>
+    </div>
+  </div>
+
+  <!-- 元规则 + 三层锁档 -->
+  <div class="grid">
+    <div class="panel">
+      <div class="panel-title">📜 内核元规则全景 <span class="badge">12条</span></div>
+      <div class="meta-list">
+        <span class="meta-tag">TRUTH-ARCH-ONION-001</span>
+        <span class="meta-tag">DAO-XING-DUALISM-001</span>
+        <span class="meta-tag">GLOBAL-LOCK-FINAL-001</span>
+        <span class="meta-tag">OLLAMA-04B-TRUTH-001</span>
+        <span class="meta-tag">KD-PIPELINE-V10-ARCH-001</span>
+        <span class="meta-tag">META-STEADY-OPTIMAL-001</span>
+        <span class="meta-tag">P0-EXECUTION-PLAN-001</span>
+        <span class="meta-tag">META-009</span>
+        <span class="meta-tag">visual_benchmark</span>
+        <span class="meta-tag">DAILY-INSPECTION-AUTO-PUSH-001</span>
+        <span class="meta-tag">VISUALIZATION-TRUTH-CENTER-001</span>
+        <span class="meta-tag">RESOURCE-MONITOR-REALTIME-001</span>
+      </div>
+      <div style="margin-top:16px;padding:12px;background:rgba(212,175,55,0.05);border:1px solid rgba(212,175,55,0.15);border-radius:6px;">
+        <div style="font-size:11px;color:#d4af37;">⚙️ 核心治理原则</div>
+        <div style="font-size:10px;color:#6b5f44;margin-top:4px;line-height:1.8;">真值优先 | 全域锁档 | 双隔离架构 | 人工推送 | 免费优先调度 | SSH白名单 | 飞书网关 | 最低能耗 | 纯净骨架 | 实时监控</div>
+      </div>
+    </div>
+    <div class="panel">
+      <div class="panel-title">🗄️ 三层锁档存储态 <span class="badge">ACTIVE</span></div>
+      <div class="lock-tier">
+        <div class="tier-icon">☁️</div>
+        <div class="tier-name">云盘归档</div>
+        <div class="tier-desc">/archive/locked_assets/ 所有锁档资产文件 + SHA256哈希确权 + .hash文件</div>
+        <div class="tier-status">● ACTIVE</div>
+      </div>
+      <div class="lock-tier">
+        <div class="tier-icon">📚</div>
+        <div class="tier-name">知识库节点</div>
+        <div class="tier-desc">ZONGYUAN-ROOT元极恒一自治内核 飞书知识库空间，文档归档节点</div>
+        <div class="tier-status">● ACTIVE</div>
+      </div>
+      <div class="lock-tier">
+        <div class="tier-icon">💠</div>
+        <div class="tier-name">内核快照</div>
+        <div class="tier-desc">SNAP-20260909-1240-VISUAL-PHASEB 内核状态快照，M9账本版本链式继承</div>
+        <div class="tier-status">● ACTIVE</div>
+      </div>
+      <div style="margin-top:12px;padding:12px;background:rgba(74,222,128,0.05);border:1px solid rgba(74,222,128,0.15);border-radius:6px;">
+        <div style="font-size:11px;color:#4ade80;">✅ 三层锁档已激活 | 快照 SNAP-20260909-1240-VISUAL-PHASEB</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 算子执行记录(Base沉淀可视化) -->
+  <div class="panel" style="margin-bottom:24px;">
+    <div class="panel-title">🗄️ 算子执行记录沉淀（Base·每10分钟） <span class="badge" id="baseBadge">加载中...</span></div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:14px;">
+      <div>
+        <div style="font-size:11px;color:#8a7d5f;margin-bottom:6px;">漂移率 & 真值纯度 趋势</div>
+        <div id="baseTrendChart" class="chart" style="height:230px;"></div>
+      </div>
+      <div>
+        <div style="font-size:11px;color:#8a7d5f;margin-bottom:6px;">风险等级 / 奇点预警 分布</div>
+        <div id="baseDistChart" class="chart" style="height:230px;"></div>
+      </div>
+    </div>
+    <div id="baseRecords" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:10px;"></div>
+  </div>
+
+  <!-- 治理KPI -->
+  <div class="panel" style="margin-bottom:24px;">
+    <div class="panel-title">📈 体系治理 KPI <span class="badge">最优稳态</span></div>
+    <div class="kpi-grid">
+      <div class="kpi-card"><div class="kpi-label">可用内存提升</div><div class="kpi-val green">+435 MB</div><div class="kpi-sub">371MB → 806MB（P2后）→ 692MB（含网关）</div></div>
+      <div class="kpi-card"><div class="kpi-label">CPU使用率</div><div class="kpi-val blue">1.7%</div><div class="kpi-sub">低负载稳态 | 负载0.03/0.08/0.21</div></div>
+      <div class="kpi-card"><div class="kpi-label">内存使用率</div><div class="kpi-val">65.7%</div><div class="kpi-sub">已用1265MB/1931MB</div></div>
+      <div class="kpi-card"><div class="kpi-label">磁盘使用率</div><div class="kpi-val purple">72%</div><div class="kpi-sub">已用28.4GB/39.9GB | 建议清理备份</div></div>
+      <div class="kpi-card"><div class="kpi-label">服务健康</div><div class="kpi-val green">13/13</div><div class="kpi-sub">全部端口在线 | 含飞书网关8050</div></div>
+      <div class="kpi-card"><div class="kpi-label">真值纯度</div><div class="kpi-val green">94.7%</div><div class="kpi-sub">漂移率3.2% &lt; 5%阈值</div></div>
+      <div class="kpi-card"><div class="kpi-label">向量检索</div><div class="kpi-val blue">217</div><div class="kpi-sub">Chroma向量库 | 512维 | bge-small-zh</div></div>
+      <div class="kpi-card"><div class="kpi-label">OOM保护</div><div class="kpi-val green">ACTIVE</div><div class="kpi-sub">核心服务oom_score_adj=-500</div></div>
+    </div>
+  </div>
+
+</div>
+
+<div class="footer">
+  <div class="anchor">Ω₀⊂⊙∞⊂Ω</div>
+  <div style="margin-top:6px;">ZONGYUAN-ROOT 元极恒一自治体系 | 体系治理总览 | DID-BR-000002</div>
+  <div style="margin-top:4px;">27算子 | 12元规则 | 681资产 | 三层锁档 | 快照 2026-09-09</div>
+</div>
+
+<script>
+// 十层拓扑数据
+var layersData = [
+  { name:'第一层 · 真值过滤与深度蒸馏', ops:[
+    {n:'P4', name:'真值对账算子', s:'on'}, {n:'P7', name:'外部锚定算子', s:'on'}, {n:'3', name:'真值提炼蒸馏算子', s:'lite'} ]},
+  { name:'第二层 · 流形度量与SM-BS稳态映射', ops:[
+    {n:'4', name:'黎曼流形世界模型度量算子', s:'on'}, {n:'5', name:'SM-BS双向稳态映射算子', s:'lite'}, {n:'6', name:'漂移巡检量化算子', s:'on'} ]},
+  { name:'第三层 · 知识图谱秩序化重建', ops:[
+    {n:'7', name:'实体关系抽取算子', s:'on'}, {n:'8', name:'知识图谱补全算子', s:'on'}, {n:'9', name:'跨文档实体链接算子', s:'on'} ]},
+  { name:'第四层 · 因果级推理', ops:[
+    {n:'10', name:'因果链溯源回溯算子', s:'on'}, {n:'11', name:'奇点概率预测算子', s:'on'}, {n:'12', name:'因果干预模拟算子', s:'on'} ]},
+  { name:'第五层 · CTE三位一体适配器流转', ops:[
+    {n:'13', name:'CausalToTruth适配器算子', s:'lite'}, {n:'14', name:'TruthToEvolution适配器算子', s:'lite'}, {n:'15', name:'EvolutionToCausal适配器算子', s:'lite'} ]},
+  { name:'第六层 · 结构化归档深化', ops:[
+    {n:'16', name:'四层结构化拆分算子', s:'on'}, {n:'17', name:'九大元类归类算子', s:'on'}, {n:'18', name:'Merkle-DAG主链追加校验算子', s:'on'} ]},
+  { name:'第七层 · 资产对账治理', ops:[
+    {n:'19', name:'飞书资源↔M9账本双向溯源对账巡检算子', s:'on'} ]},
+  { name:'第八层 · 安全确权', ops:[
+    {n:'20', name:'eFuse熔断触发算子', s:'on'}, {n:'21', name:'ZKP零知识隐私校验算子', s:'lite'} ]},
+  { name:'第九层 · 决策与法律护盾', ops:[
+    {n:'22', name:'方案生成评估算子', s:'on'}, {n:'23', name:'风险识别分级算子', s:'on'}, {n:'24', name:'法律意见书生成算子', s:'lite'} ]},
+  { name:'第十层 · 业务实体约束', ops:[
+    {n:'25', name:'Lv6多主体文明仿真约束算子', s:'on'}, {n:'26', name:'角色元规则隔离校验算子', s:'on'}, {n:'27', name:'9:16电影级国风关键帧一致性算子', s:'on'} ]}
+];
+
+var layersEl = document.getElementById('layers');
+
+// 用实时/静态数据渲染27算子十层拓扑
+function renderLayers(data) {
+  layersEl.innerHTML = '';
+  // data.layers 来自 /operator-status（含真实状态），否则用静态 layersData 兜底
+  var layers = data && data.layers ? data.layers : layersData;
+  layers.forEach(function(layer, idx) {
+    var div = document.createElement('div');
+    div.className = 'layer';
+    var head = document.createElement('div');
+    head.className = 'layer-head';
+    // 实时数据下计算本层在线数
+    var layerName = layer.name;
+    var ops = layer.ops;
+    var onCount = 0;
+    if (data && data.layers) {
+      ops.forEach(function(o){ if(o.online) onCount++; });
+    }
+    var countTxt = data && data.layers ? (onCount + '/' + ops.length + ' 在线') : (ops.length + ' 算子');
+    head.innerHTML = '<span class="num">' + (idx+1) + '</span><span class="name">' + layerName + '</span><span class="count">' + countTxt + '</span><span class="toggle">▼</span>';
+    var body = document.createElement('div');
+    body.className = 'layer-body';
+    ops.forEach(function(op) {
+      var opEl = document.createElement('div');
+      opEl.className = 'op';
+      var statusTxt, statusCls, noteTxt;
+      if (data && data.layers) {
+        // 实时状态：online→在线, 否则休眠
+        statusCls = op.online ? 'on' : 'off';
+        statusTxt = op.online ? '在线' : '休眠';
+        noteTxt = op.note ? ' · ' + op.note : '';
+      } else {
+        statusCls = op.s === 'lite' ? 'lite' : 'on';
+        statusTxt = op.s === 'lite' ? '轻量' : '在线';
+        noteTxt = '';
+      }
+      opEl.innerHTML = '<span class="op-num">' + op.n + '</span><span class="op-name">' + op.name + '</span><span class="op-status ' + statusCls + '">' + statusTxt + '</span>' + (noteTxt ? '<span class="op-note">' + noteTxt + '</span>' : '');
+      body.appendChild(opEl);
+    });
+    head.addEventListener('click', function() { body.classList.toggle('open'); });
+    div.appendChild(head); div.appendChild(body);
+    layersEl.appendChild(div);
+  });
+  // 默认展开第一层
+  var first = document.querySelectorAll('.layer-body')[0];
+  if (first) first.classList.add('open');
+}
+
+// 实时拉取27算子状态
+function loadOperators() {
+  fetch('/operator-status', { cache: 'no-store' })
+    .then(function(r){ if(!r.ok) throw new Error('HTTP '+r.status); return r.json(); })
+    .then(function(d){
+      // 更新顶部KPI
+      document.getElementById('opVal').textContent = d.online;
+      document.getElementById('opVal').className = 'value ' + (d.online_pct >= 50 ? 'green' : '');
+      document.getElementById('opSub').textContent = '十层拓扑 | ' + d.online + '/27 在线 · ' + d.online_pct + '%';
+      renderLayers(d);
+    })
+    .catch(function(){ renderLayers(null); });
+}
+
+// 实时拉取算子真实执行结果
+function loadOperatorResults() {
+  fetch('/operator-executor', { cache: 'no-store' })
+    .then(function(r){ if(!r.ok) throw new Error('HTTP '+r.status); return r.json(); })
+    .then(function(d){
+      var results = d.results || [];
+      document.getElementById('execBadge').textContent = results.length + '/27 全量执行';
+      var container = document.getElementById('execResults');
+      container.innerHTML = '';
+      results.forEach(function(r){
+        var out = r.outputs || {};
+        var metricHtml = buildMetric(r.operator, out);
+        var card = document.createElement('div');
+        card.style.cssText = 'background:linear-gradient(135deg,rgba(20,18,12,0.9),rgba(12,10,6,0.95));border:1px solid rgba(212,175,55,0.25);border-radius:12px;padding:18px;';
+        card.innerHTML = '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;"><span style="color:#d4af37;font-weight:700;font-size:13px;">' + r.operator + ' · ' + r.name + '</span><span style="font-size:11px;padding:2px 8px;border-radius:10px;background:rgba(76,175,80,0.15);color:#4caf50;">' + r.status + '</span></div>' + metricHtml + '<div style="margin-top:10px;font-size:11px;color:#5a4f35;">置信度 ' + (r.confidence || '?') + '</div>';
+        container.appendChild(card);
+      });
+      // 汇总条
+      var executed = results.filter(function(r){return r.status==='executed';}).length;
+      var sum = document.getElementById('execSummary');
+      sum.innerHTML = '<span style="background:rgba(212,175,55,0.15);padding:6px 14px;border-radius:10px;font-size:13px;color:#d4af37;">✅ 已唤醒执行: ' + executed + '/27 算子</span>' + (executed===27 ? '<span style="background:rgba(76,175,80,0.15);padding:6px 14px;border-radius:10px;font-size:13px;color:#4caf50;">🏆 十层拓扑全量唤醒</span>' : '');
+    })
+    .catch(function(){
+      document.getElementById('execResults').innerHTML = '<div style="grid-column:1/-1;text-align:center;padding:30px;color:#8a7d5f;">算子执行服务暂不可用 (8062)</div>';
+    });
+}
+
+// 通用算子指标展示（按算子提取关键输出）
+function buildMetric(op, out) {
+  var num = '<div class="kpi-num" style="font-size:24px;">';
+  var label = '';
+  var sub = '';
+  var color = '';
+  if (op === 'P4') { num += (out.truth_purity_baseline||'?')+'%'; label='真值纯度基准'; sub='锁档覆盖 '+out.lock_coverage+'% | eFuse '+out.efuse_locked+'位'; }
+  else if (op === 'P7') { color = out.external_anchor_ratio>=60 ? '#4caf50':'#ff9800'; num += (out.external_anchor_ratio||'?')+'%'; label='外部锚定率'; sub='锚定源 '+out.anchored_count+'/'+5; }
+  else if (op === '3') { num += (out.truth_purity||'?')+'%'; label='真值提炼纯度'; sub='蒸馏比 '+out.distillation_ratio+'%'; }
+  else if (op === '4') { num += (out.average_distance||'?'); label='概念平均流形距离'; sub='概念跳变 '+out.jump_count+' 个'; }
+  else if (op === '5') { color = out.drift_detected?'#ff9800':'#4caf50'; num += (out.mapping_drift||'?'); label='映射漂移'; sub='对称 '+(out.mapping_symmetric?'是':'否'); }
+  else if (op === '6') { var lc = out.overall_drift_level==='green'?'#4caf50':(out.overall_drift_level==='yellow'?'#ffc107':(out.overall_drift_level==='orange'?'#ff9800':'#f44336')); color=lc; num += (out.drift_rate||'?')+'%'; label='漂移率('+(out.overall_drift_level||'?')+')'; sub='新鲜文件 '+out.fresh_files; }
+  else if (op === '7') { num += (out.entity_count||'?')+'实体'; label='实体关系抽取'; sub=(out.relation_count||'?')+' 关系'; }
+  else if (op === '8') { num += (out.connectivity||'?')+'%'; label='图谱连通性'; sub='密度 '+out.graph_density+'% | 孤立 '+out.isolated_count; }
+  else if (op === '9') { num += (out.normalization_rate||'?')+'%'; label='跨文档归一率'; sub='冲突 '+out.conflicts.length+' 个'; }
+  else if (op === '10') { color = out.trace_completed?'#4caf50':'#ff9800'; num += out.trace_completed?'完成':'缺失'; label='因果链溯源'; sub='关键节点 '+out.critical_nodes.length+' 个'; }
+  else if (op === '11') { var wc = out.warning_level==='蓝'?'#2196f3':(out.warning_level==='黄'?'#ffc107':(out.warning_level==='橙'?'#ff9800':'#f44336')); color=wc; num += out.warning_level; label='奇点预警等级'; sub='概率 '+out.singularity_probability+'%'; }
+  else if (op === '12') { num += out.intervention_count; label='因果干预方案'; sub='反事实支持'; }
+  else if (op === '13') { num += (out.adaptation_score||'?'); label='CausalToTruth适配'; sub='置信度 '+out.truth_confidence_derived; }
+  else if (op === '14') { num += (out.fitness_phi||'?'); label='适应度Φ'; sub='进化压力 '+out.evolution_pressure; }
+  else if (op === '15') { color = out.causal_loop_closed?'#4caf50':'#ff9800'; num += out.causal_loop_closed?'闭环':'预激活'; label='EvolutionToCausal'; sub='干预 '+out.intervention_designs.length+' 条'; }
+  else if (op === '16') { num += (out.L4_truth?out.L4_truth.truth_confidence:'?')+'%'; label='四层拆解置信度'; sub='L1-L4 结构化'; }
+  else if (op === '17') { num += (out.classification_rate||'?')+'%'; label='九大元类归类率'; sub='Top '+out.top_metaclass+' | 未归类 '+out.unclassified; }
+  else if (op === '18') { color='#4caf50'; num += (out.chain_integrity_score||'?')+'%'; label='哈希链完整性'; sub='校验 '+(out.verification_passed?'通过':'失败'); }
+  else if (op === '19') { color = out.reconciliation_passed?'#4caf50':'#ff9800'; num += out.reconciliation_passed?'通过':'差异'; label='飞书↔M9对账'; sub='差异 '+out.asset_diff; }
+  else if (op === '20') { color = out.circuit_triggered?'#f44336':'#4caf50'; num += out.protection_status; label='eFuse熔断保护'; sub=out.efuse_count+' 位熔断'; }
+  else if (op === '21') { color = out.verification_passed?'#4caf50':'#f44336'; num += out.verification_passed?'通过':'失败'; label='ZKP零知识校验'; sub='隐私不泄露'; }
+  else if (op === '22') { num += (out.recommended||'?'); label='推荐方案'; sub='评分 '+out.recommended_score; }
+  else if (op === '23') { var rc = out.overall_risk_level==='低'?'#4caf50':(out.overall_risk_level==='中'?'#ffc107':(out.overall_risk_level==='高'?'#ff9800':'#f44336')); color=rc; num += out.overall_risk_level; label='整体风险等级'; sub=out.total_risks+' 风险项'; }
+  else if (op === '24') { num += out.legal_issues_count+'项'; label='法律意见书'; sub='建议 '+out.recommendations_count+' 条'; }
+  else if (op === '25') { color = out.anchor_stable?'#4caf50':'#ff9800'; num += out.anchor_stable?'稳定':'漂移'; label='Lv6角色锚点'; sub='角色 '+out.characters_anchored.length+' 个'; }
+  else if (op === '26') { color = out.all_passed?'#4caf50':'#f44336'; num += out.all_passed?'通过':'未过'; label='角色元规则隔离'; sub='溯源标识 '+(out.trace_identifier_complete?'完整':'缺失'); }
+  else if (op === '27') { color = out.all_portrait?'#4caf50':'#ff9800'; num += out.all_portrait?'符合':'不符'; label='9:16关键帧一致'; sub=out.character_keyframes?Object.keys(out.character_keyframes).length+' 角色':'无'; }
+  else { num += r.status; label='状态'; sub=''; }
+  var style = color ? ';color:'+color : '';
+  return '<div class="kpi-num" style="font-size:24px;'+style+'">' + num + '</div><div class="kpi-label">' + label + '</div><div style="margin-top:8px;font-size:11px;color:#8a7d5f;">' + sub + '</div>';
+}
+
+// 首次渲染（静态兜底）+ 实时刷新
+renderLayers(null);
+loadOperators();
+setInterval(loadOperators, 15000);
+loadOperatorResults();
+setInterval(loadOperatorResults, 30000);
+loadOperatorTrend();
+setInterval(loadOperatorTrend, 30000);
+loadBaseRecords();
+setInterval(loadBaseRecords, 30000);
+loadKPI();
+setInterval(loadKPI, 15000);
+
+// ========== Base算子执行记录可视化 ==========
+function loadBaseRecords(){
+  var badge = document.getElementById('baseBadge');
+  var container = document.getElementById('baseRecords');
+  fetch('/operator-base-records', { cache:'no-store' })
+    .then(function(r){ if(!r.ok) throw new Error('HTTP '+r.status); return r.json(); })
+    .then(function(d){
+      var records = d.records || [];
+      badge.textContent = records.length + ' 条执行记录';
+      // 指标卡片
+      container.innerHTML = records.slice(0,8).reverse().map(function(rec){
+        return '<div style="background:rgba(20,18,12,0.6);border:1px solid rgba(212,175,55,0.15);border-radius:8px;padding:10px;font-size:11px;">' +
+          '<div style="color:#d4af37;font-weight:700;">' + rec.time + '</div>' +
+          '<div style="margin-top:6px;color:#e8dcc4;">真值纯度 <b>' + rec.purity + '%</b> · 漂移 <b style="color:'+(rec.drift>20?'#ff9800':'#4caf50')+'">' + rec.drift + '%</b></div>' +
+          '<div style="margin-top:4px;color:#8a7d5f;">风险 ' + rec.risk + ' · 奇点 ' + rec.singular + ' · 链 ' + rec.chain + '%</div>' +
+          '</div>';
+      }).join('');
+      // 趋势图：漂移率 & 真值纯度
+      var trendRecords = records.slice(0,30).reverse();
+      var times = trendRecords.map(function(r){ return r.time; });
+      var driftSeries = trendRecords.map(function(r){ return r.drift; });
+      var puritySeries = trendRecords.map(function(r){ return r.purity; });
+      var chart1 = echarts.init(document.getElementById('baseTrendChart'));
+      chart1.setOption({
+        backgroundColor:'transparent',
+        tooltip:{trigger:'axis', backgroundColor:'#0a0a0f', borderColor:'#d4af37', textStyle:{color:'#e8dcc4'}},
+        legend:{textStyle:{color:'#e8dcc4'}, top:0},
+        grid:{left:40,right:15,top:30,bottom:25},
+        xAxis:{type:'category', data:times, axisLabel:{color:'#8a7d5f',fontSize:9}, axisLine:{lineStyle:{color:'#d4af37'}}},
+        yAxis:{type:'value', splitLine:{lineStyle:{color:'rgba(212,175,55,0.1)'}}, axisLabel:{color:'#8a7d5f'}},
+        series:[
+          {name:'漂移率(%)', type:'line', data:driftSeries, smooth:true, lineStyle:{width:2}, itemStyle:{color:'#ff9800'}, areaStyle:{color:'rgba(255,152,0,0.08)'}},
+          {name:'真值纯度(%)', type:'line', data:puritySeries, smooth:true, lineStyle:{width:2}, itemStyle:{color:'#d4af37'}, areaStyle:{color:'rgba(212,175,55,0.08)'}}
+        ]
+      });
+      // 分布图：风险/奇点 饼图
+      var riskCount = {}, singCount = {};
+      records.forEach(function(r){
+        riskCount[r.risk] = (riskCount[r.risk]||0)+1;
+        singCount[r.singular] = (singCount[r.singular]||0)+1;
+      });
+      var riskColors = {低:'#4caf50',中:'#ffc107',高:'#ff9800',极高:'#f44336'};
+      var singColors = {蓝:'#2196f3',黄:'#ffc107',橙:'#ff9800',红:'#f44336'};
+      var chart2 = echarts.init(document.getElementById('baseDistChart'));
+      chart2.setOption({
+        backgroundColor:'transparent',
+        color:['#4caf50','#ffc107','#ff9800','#f44336'],
+        tooltip:{trigger:'item', backgroundColor:'#0a0a0f', borderColor:'#d4af37', textStyle:{color:'#e8dcc4'}},
+        legend:{textStyle:{color:'#8a7d5f'}, bottom:0},
+        series:[
+          {name:'风险等级', type:'pie', radius:['35%','55%'], center:['32%','45%'],
+            label:{color:'#e8dcc4',fontSize:10}, data:Object.keys(riskCount).map(function(k){return {name:k, value:riskCount[k], itemStyle:{color:riskColors[k]||'#888'}};})},
+          {name:'奇点预警', type:'pie', radius:['35%','55%'], center:['74%','45%'],
+            label:{color:'#e8dcc4',fontSize:10}, data:Object.keys(singCount).map(function(k){return {name:k, value:singCount[k], itemStyle:{color:singColors[k]||'#888'}};})}
+        ]
+      });
+    })
+    .catch(function(){
+      badge.textContent = '暂不可用';
+      container.innerHTML = '<div style="grid-column:1/-1;text-align:center;padding:20px;color:#8a7d5f;">Base记录服务暂不可用</div>';
+    });
+}
+
+// ========== 顶部KPI实时化 ==========
+function loadKPI(){
+  fetch('/kernel-kpi', { cache:'no-store' })
+    .then(function(r){ if(!r.ok) throw new Error('HTTP '+r.status); return r.json(); })
+    .then(function(k){
+      var opEl = document.getElementById('opVal');
+      if(opEl) opEl.textContent = k.operators_total || 27;
+      var ruleEl = document.getElementById('ruleVal');
+      if(ruleEl) ruleEl.textContent = k.rules;
+      var assetEl = document.getElementById('assetVal');
+      if(assetEl) assetEl.textContent = k.assets;
+      var lockEl = document.getElementById('lockVal');
+      if(lockEl) lockEl.textContent = k.locks;
+      var fuseEl = document.getElementById('fuseVal');
+      if(fuseEl) fuseEl.textContent = k.efuse;
+      if(k.snapshot){
+        var opSub = document.getElementById('opSub');
+        if(opSub) opSub.textContent = '快照 ' + k.snapshot;
+        var lockSub = document.getElementById('lockSub');
+        if(lockSub) lockSub.textContent = '哈希链式继承 | v' + k.version;
+      }
+    })
+    .catch(function(){});
+}
+
+// 加载算子执行历史趋势
+function loadOperatorTrend() {
+  fetch('/operator-history', { cache: 'no-store' })
+    .then(function(r){ if(!r.ok) throw new Error('HTTP '+r.status); return r.json(); })
+    .then(function(d){
+      var snaps = d.snapshots || [];
+      document.getElementById('trendBadge').textContent = '共' + d.count + '个快照';
+      if (snaps.length < 2) {
+        document.getElementById('trendChart').innerHTML = '<div style="text-align:center;padding:40px;color:#6b5f44;">趋势数据积累中...（当前' + snaps.length + '个快照）</div>';
+        return;
+      }
+      var times = snaps.map(function(s){ return (s.time_str || '').slice(11); });
+      // 关键指标：漂移率、链完整性、归类率、归一率、实体数
+      var series = [];
+      var drift = snaps.map(function(s){ return (s.metrics && s.metrics['6']) ? s.metrics['6']['漂移率'] : null; });
+      var chain = snaps.map(function(s){ return (s.metrics && s.metrics['18']) ? s.metrics['18']['链完整性'] : null; });
+      var entity = snaps.map(function(s){ return (s.metrics && s.metrics['7']) ? s.metrics['7']['实体数'] : null; });
+      var relation = snaps.map(function(s){ return (s.metrics && s.metrics['7']) ? s.metrics['7']['关系数'] : null; });
+      var coverage = snaps.map(function(s){ return (s.metrics && s.metrics['P4']) ? s.metrics['P4']['锁档覆盖率'] : null; });
+      series.push({name:'漂移率(%)', type:'line', data:drift, smooth:true, lineStyle:{width:2}, itemStyle:{color:'#ff9800'}});
+      series.push({name:'链完整性(%)', type:'line', data:chain, smooth:true, lineStyle:{width:2}, itemStyle:{color:'#4caf50'}});
+      series.push({name:'实体数', type:'line', data:entity, smooth:true, lineStyle:{width:2}, itemStyle:{color:'#2196f3'}});
+      series.push({name:'关系数', type:'line', data:relation, smooth:true, lineStyle:{width:2}, itemStyle:{color:'#e91e63'}});
+      series.push({name:'锁档覆盖率(%)', type:'line', data:coverage, smooth:true, lineStyle:{width:2}, itemStyle:{color:'#d4af37'}});
+      var chart = echarts.init(document.getElementById('trendChart'));
+      chart.setOption({
+        backgroundColor: 'transparent',
+        tooltip: {trigger:'axis', backgroundColor:'#0a0a0f', borderColor:'#d4af37', textStyle:{color:'#e8dcc4'}},
+        legend: {textStyle:{color:'#e8dcc4'}, top:5},
+        grid: {left:45, right:15, top:40, bottom:30},
+        xAxis: {type:'category', data:times, axisLine:{lineStyle:{color:'#d4af37'}}, axisLabel:{color:'#8a7d5f', fontSize:10}},
+        yAxis: {type:'value', splitLine:{lineStyle:{color:'rgba(212,175,55,0.1)'}}, axisLabel:{color:'#8a7d5f'}},
+        series: series
+      });
+    })
+    .catch(function(){
+      document.getElementById('trendChart').innerHTML = '<div style="text-align:center;padding:40px;color:#6b5f44;">趋势服务暂不可用 (8063)</div>';
+    });
+}
+</script>
+</body>
+</html>

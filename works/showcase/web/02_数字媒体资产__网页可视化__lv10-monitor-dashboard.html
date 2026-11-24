@@ -1,0 +1,137 @@
+<html style="margin:0;padding:0;">
+<title>ZONGYUAN-ROOT Lv10量产监控仪表盘</title>
+<div style="width:100%;box-sizing:border-box;font-family:-apple-system,'PingFang SC','Microsoft YaHei',sans-serif;background:#0d1117;padding:24px;color:#e6edf3;min-height:auto;">
+  <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;border-bottom:1px solid rgba(255,255,255,0.1);padding-bottom:12px;">
+    <div>
+      <div style="font-size:13px;color:#7d8590;letter-spacing:1px;">Ω₀⊂⊙∞⊂Ω · DID-BR-000002 · 每日六维稳态守护</div>
+      <div style="font-size:22px;font-weight:700;margin-top:4px;color:#58a6ff;">Lv10量产监控仪表盘</div>
+    </div>
+    <div style="display:flex;gap:8px;align-items:center;background:rgba(46,160,67,0.15);border:1px solid rgba(46,160,67,0.4);border-radius:20px;padding:6px 14px;">
+      <span style="width:8px;height:8px;border-radius:50%;background:#2ea043;display:inline-block;"></span>
+      <span style="font-size:13px;color:#3fb950;font-weight:600;">STABLE · 稳态维持</span>
+    </div>
+  </div>
+
+  <!-- 监控核心指标 -->
+  <div style="display:flex;flex-wrap:wrap;gap:12px;margin:16px 0;">
+    <div style="flex:1;min-width:130px;background:rgba(255,255,255,0.04);border:1px solid rgba(88,166,255,0.3);border-radius:10px;padding:12px;text-align:center;">
+      <div style="font-size:11px;color:#7d8590;">上次巡检</div>
+      <div style="font-size:20px;font-weight:700;color:#58a6ff;margin-top:4px;">2026-09-21</div>
+      <div style="font-size:11px;color:#7d8590;">09:00 每日cron</div>
+    </div>
+    <div style="flex:1;min-width:130px;background:rgba(255,255,255,0.04);border:1px solid rgba(63,185,80,0.3);border-radius:10px;padding:12px;text-align:center;">
+      <div style="font-size:11px;color:#7d8590;">稳态状态</div>
+      <div style="font-size:20px;font-weight:700;color:#3fb950;margin-top:4px;">STABLE</div>
+      <div style="font-size:11px;color:#3fb950;">✅ 六维全≥85</div>
+    </div>
+    <div style="flex:1;min-width:130px;background:rgba(255,255,255,0.04);border:1px solid rgba(88,166,255,0.3);border-radius:10px;padding:12px;text-align:center;">
+      <div style="font-size:11px;color:#7d8590;">退化预警</div>
+      <div style="font-size:20px;font-weight:700;color:#58a6ff;margin-top:4px;">0</div>
+      <div style="font-size:11px;color:#7d8590;">连续2次触发人工干预</div>
+    </div>
+    <div style="flex:1;min-width:130px;background:rgba(255,255,255,0.04);border:1px solid rgba(88,166,255,0.3);border-radius:10px;padding:12px;text-align:center;">
+      <div style="font-size:11px;color:#7d8590;">云端同步</div>
+      <div style="font-size:20px;font-weight:700;color:#58a6ff;margin-top:4px;">100%</div>
+      <div style="font-size:11px;color:#7d8590;">主备双通道</div>
+    </div>
+  </div>
+
+  <!-- 六维实时监控 -->
+  <div style="background:rgba(255,255,255,0.03);border:1px solid rgba(255,255,255,0.08);border-radius:10px;padding:16px;margin-top:12px;">
+    <div style="font-size:14px;font-weight:600;color:#c9d1d9;margin-bottom:12px;">六维实时监控（阈值线 85）</div>
+    <div id="monitor" style="width:100%;height:320px;"></div>
+  </div>
+
+  <!-- 守护规则 -->
+  <div style="display:flex;flex-wrap:wrap;gap:10px;margin-top:14px;">
+    <div style="flex:1;min-width:240px;background:rgba(255,255,255,0.03);border:1px solid rgba(255,255,255,0.08);border-radius:10px;padding:14px;">
+      <div style="font-size:13px;font-weight:600;color:#c9d1d9;margin-bottom:8px;">监控规则</div>
+      <div style="font-size:12px;color:#8b949e;line-height:1.8;">
+        <div>· 每日 09:00 自动六维自检</div>
+        <div>· 任一维度 <85 → WARNING + 非零退出码</div>
+        <div>· 连续2次退化 → 暂停量产 + 人工干预</div>
+        <div>· 日志：outputs/six_dim_guard_log.jsonl</div>
+      </div>
+    </div>
+    <div style="flex:1;min-width:240px;background:rgba(255,255,255,0.03);border:1px solid rgba(255,255,255,0.08);border-radius:10px;padding:14px;">
+      <div style="font-size:13px;font-weight:600;color:#c9d1d9;margin-bottom:8px;">质量门禁（量产前）</div>
+      <div style="font-size:12px;color:#8b949e;line-height:1.8;">
+        <div>① 六维门禁：自检六维 ≥85</div>
+        <div>② 记忆门禁：连续性 ≥0.9 EXCELLENT</div>
+        <div>③ 写通道门禁：云端通道健康</div>
+        <div>④ 锁档门禁：资产 FROZEN 才算交付</div>
+      </div>
+    </div>
+    <div style="flex:1;min-width:240px;background:rgba(255,255,255,0.03);border:1px solid rgba(255,255,255,0.08);border-radius:10px;padding:14px;">
+      <div style="font-size:13px;font-weight:600;color:#c9d1d9;margin-bottom:8px;">守护脚本</div>
+      <div style="font-size:12px;color:#8b949e;line-height:1.8;">
+        <div>· six_dimension_guard_cron.py</div>
+        <div>· crontab: 0 9 * * *</div>
+        <div>· 自检+评估+预警+日志 全自动</div>
+        <div>· 退化自动停止量产</div>
+      </div>
+    </div>
+  </div>
+
+  <div style="text-align:center;font-size:11px;color:#484f58;margin-top:16px;padding-top:12px;border-top:1px solid rgba(255,255,255,0.08);">
+    ZONGYUAN-ROOT Lv10量产监控 ｜ SOP-LV10-PRODUCTION-20260921 ｜ 每日09:00自动巡检
+  </div>
+</div>
+<script>
+window.__renderChart=function(){
+(function(){
+  try{
+    // 等待ECharts加载（最长6秒）
+    var _t0=Date.now();
+    while(typeof echarts==='undefined' && Date.now()-_t0<6000){
+      // 同步等待不可行，改用异步检测方案
+      break;
+    }
+    if(typeof echarts==='undefined'){document.getElementById('monitor').innerHTML='<div style="padding:40px;text-align:center;color:#7d8590;">图表组件加载失败，监控数据见文字描述</div>';return;}
+    var chart=echarts.init(document.getElementById('monitor'));
+    var dims=['元·本源','极·极致','恒·稳态','一·整全','超认知','永恒自治'];
+    var vals=[85.0,86.7,86.7,86.7,85.0,90.0];
+    var option={
+      tooltip:{trigger:'axis',backgroundColor:'rgba(13,17,23,0.9)',borderColor:'rgba(88,166,255,0.3)',textStyle:{color:'#e6edf3'}},
+      grid:{left:60,right:60,top:30,bottom:40},
+      xAxis:{type:'category',data:dims,axisLabel:{color:'#8b949e'},axisLine:{lineStyle:{color:'rgba(255,255,255,0.15)'}}},
+      yAxis:{type:'value',min:0,max:100,axisLabel:{color:'#8b949e'},splitLine:{lineStyle:{color:'rgba(255,255,255,0.06)'}}},
+      series:[
+        {
+          type:'bar',
+          data:vals.map(function(v){return {value:v,itemStyle:{color:v>=85?'#2ea043':'#f85149'}};}),
+          barWidth:'46%',
+          label:{show:true,position:'top',color:'#c9d1d9',formatter:'{c}%'}
+        }
+      ],
+      markLine:undefined
+    };
+    option.series.push({
+      type:'line',data:Array(6).fill(85),name:'阈值85',
+      lineStyle:{color:'#f85149',type:'dashed',width:1},
+      symbol:'none',z:1
+    });
+    // markLine 独立处理
+    option.series[0].markLine={
+      silent:true,symbol:'none',data:[{yAxis:85}],
+      lineStyle:{color:'#f85149',type:'dashed',width:1},
+      label:{formatter:'Lv10门槛 85',color:'#f85149',position:'end'}
+    };
+    chart.setOption(option);
+    window.addEventListener('resize',function(){chart.resize();});
+  }catch(e){
+    var el=document.getElementById('monitor');
+    if(el) el.innerHTML='<div style="padding:40px;text-align:center;color:#7d8590;">图表渲染异常，监控数据见文字描述</div>';
+  }
+})();
+};
+(function(){
+  if(typeof echarts!=='undefined'){window.__renderChart();return;}
+  var sc=document.createElement('script');
+  sc.src='https://unpkg.com/echarts@5.4.3/dist/echarts.min.js';
+  sc.onload=function(){window.__renderChart();};
+  sc.onerror=function(){window.__renderChart();};
+  document.body.appendChild(sc);
+})();
+</script>
+</html>

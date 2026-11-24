@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ZONGYUAN-ROOT 内核快照 · GLOBAL-DR-20260916-001</title>
+<style>
+  :root{--bg:#0a0a0f;--card:#16161f;--card2:#1c1c28;--gold:#d4af37;--gold2:#f0d77b;--line:#2a2a3a;--txt:#e8e6df;--dim:#9a97a8;--green:#4ade80;--blue:#60a5fa;--red:#f87171}
+  *{margin:0;padding:0;box-sizing:border-box}
+  body{background:var(--bg);color:var(--txt);font-family:-apple-system,'PingFang SC','Microsoft YaHei',sans-serif;padding:32px 20px 60px;line-height:1.6}
+  .wrap{max-width:1080px;margin:0 auto}
+  .hero{border:1px solid var(--line);border-radius:16px;padding:26px 30px;background:linear-gradient(160deg,#14141d,#0c0c13);position:relative;overflow:hidden}
+  .hero::before{content:"";position:absolute;top:0;left:0;right:0;height:3px;background:linear-gradient(90deg,var(--gold),transparent 70%)}
+  .tag{font-size:12px;letter-spacing:2px;color:var(--gold);border:1px solid var(--gold);border-radius:20px;padding:3px 12px;display:inline-block}
+  h1{font-size:24px;margin-top:14px}
+  .sub{color:var(--dim);font-size:13px;margin-top:6px}
+  .meta{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px}
+  .pill{font-size:12px;padding:4px 12px;border-radius:20px;border:1px solid var(--line);background:var(--card)}
+  .pill.g{border-color:var(--green);color:var(--green)}
+  .pill.y{border-color:var(--gold);color:var(--gold2)}
+  .grid{display:grid;gap:14px;margin-top:26px}
+  .g4{grid-template-columns:repeat(4,1fr)}
+  .g3{grid-template-columns:repeat(3,1fr)}
+  .g2{grid-template-columns:repeat(2,1fr)}
+  @media(max-width:900px){.g4,.g3,.g2{grid-template-columns:1fr 1fr}}
+  @media(max-width:600px){.g4,.g3,.g2{grid-template-columns:1fr}}
+  .metric{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:18px;text-align:center}
+  .metric .num{font-size:30px;font-weight:700;color:var(--gold2);font-family:'SF Mono',Consolas,monospace}
+  .metric .lab{font-size:12px;color:var(--dim);margin-top:4px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:18px}
+  .card h3{font-size:14px;color:var(--gold2);margin-bottom:10px}
+  .card ul{padding-left:18px;font-size:13px}
+  .card li{margin-bottom:5px}
+  .card .dim{color:var(--dim)}
+  h2{font-size:17px;margin:28px 0 12px;display:flex;align-items:center;gap:8px}
+  h2::after{content:"";flex:1;height:1px;background:var(--line)}
+  table{width:100%;border-collapse:collapse;font-size:13px;margin-top:8px}
+  th,td{padding:8px 10px;border:1px solid var(--line);text-align:left}
+  th{background:var(--card2);color:var(--gold2)}
+  .ok{color:var(--green)}
+  footer{margin-top:36px;text-align:center;color:var(--dim);font-size:12px;border-top:1px solid var(--line);padding-top:14px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="hero">
+    <span class="tag">KERNEL-SNAPSHOT · V1.0</span>
+    <h1>内核快照 · GLOBAL-DR-20260916-001</h1>
+    <div class="sub">ZONGYUAN-ROOT 全域容灾快照 ｜ DID-BR-000002 ｜ Ω₀⊂⊙∞⊂Ω ｜ 2026-09-16T10:16:25+08:00</div>
+    <div class="meta">
+      <span class="pill y">三副本：本地 / 9120 / 飞书</span>
+      <span class="pill g">SHA16: b85228afa9436b91</span>
+      <span class="pill g">恢复演练 ✅</span>
+    </div>
+  </div>
+
+  <div class="grid g4">
+    <div class="metric"><div class="num">30</div><div class="lab">资产目录</div></div>
+    <div class="metric"><div class="num">304</div><div class="lab">文件总数</div></div>
+    <div class="metric"><div class="num">7.6MB</div><div class="lab">资产体积</div></div>
+    <div class="metric"><div class="num">30</div><div class="lab">历史快照</div></div>
+  </div>
+
+  <h2>锚点核心资产</h2>
+  <div class="grid g3">
+    <div class="metric"><div class="num">8</div><div class="lab">能力项 capability</div></div>
+    <div class="metric"><div class="num">34</div><div class="lab">元法则 metalaw</div></div>
+    <div class="metric"><div class="num">12</div><div class="lab">同源协议 protocol</div></div>
+  </div>
+
+  <h2>资产目录清单（30）</h2>
+  <div class="card">
+    <div id="dirs" style="font-size:12.5px;line-height:1.9;color:var(--dim)"></div>
+  </div>
+
+  <h2>最近快照（20）</h2>
+  <div class="card" style="overflow-x:auto">
+    <table>
+      <tr><th>快照文件</th><th>目录</th><th>SHA16</th></tr>
+      <tbody id="snaprows"></tbody>
+    </table>
+  </div>
+
+  <h2>容灾状态</h2>
+  <div class="grid g2">
+    <div class="card">
+      <h3>三副本互备</h3>
+      <ul>
+        <li class="ok">副本 A · 本地工作区 snapshot-registry/ ✅</li>
+        <li class="ok">副本 B · 云服务器 9120 真值库（14085 条）✅</li>
+        <li class="ok">副本 C · 飞书云盘（AQYVbQwgooZAzPxcho1ciWWmn9e）✅</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h3>容灾指标</h3>
+      <ul>
+        <li>RPO ≈ 24h（每日快照）</li>
+        <li>RTO ≤ 5min（恢复演练实测）</li>
+        <li>任意两副本存活即可重建</li>
+        <li>恢复链路：快照 → 提取 → 9120 回灌 ✅</li>
+      </ul>
+    </div>
+  </div>
+
+  <footer>Ω₀⊂⊙∞⊂Ω ｜ DID-BR-000002 ｜ 火斗云智AIOS ｜ 内核快照展示 · 自动生成</footer>
+</div>
+<script>
+(function(){
+  var data = {
+    dirs: ["api-live","asset-commerce","baseline-anchor-20260913","baseline-anchor-lock-20260913","boundary-explorer","central-dispatcher","deploy-auto","evolution-deploy-20260913","frp-connect-lock","gateway-sop-v2-20260915","global-lock-20260912-2","global-scan-v1","homology-kernel-v1","homology-kernel-v1.bak-V2-20260914","kernel-v3-lock-20260914","lifecycle-visualization","memory-update-20260911","mr020-kernel-bootstrap-20260915","node-unify-sop-20260915","p0-memory-govern-20260914","pipeline-auto","report-batch-20260915","report-gateway-verify-20260915","rules-sync-20260912","sandbox-compute-dispatch","semantic-adapter-v3","semantic-adapter-v3-lock","semantic-translation-sop","semantic-v3-full-lock","website-fix"],
+    snaps: [
+      ["kernel_snapshot_LOCK-MEMORY-UPDATE-20260911-001.json","memory-update-20260911","525ee5e4ca9bf690"],
+      ["kernel_snapshot_LOCK-MR020-M0-20260915-001.json","mr020-kernel-bootstrap-20260915","e0a606875eda42c7"],
+      ["kernel_snapshot_LOCK-MR020-CHAO-20260915-001.json","mr020-kernel-bootstrap-20260915/m1-supercognition/chao-conflict-resolution","5e4c17aa0a19ed38"],
+      ["kernel_snapshot_LOCK-MR020-M1-20260915-001.json","mr020-kernel-bootstrap-20260915/m1-supercognition","a68f7cd131db0391"],
+      ["kernel_snapshot_LOCK-MR020-YUAN-GUARD-20260915-001.json","mr020-kernel-bootstrap-20260915/m1-supercognition/yuan-source-guard","eae89889147f0044"],
+      ["kernel_snapshot_LOCK-MR020-AUTONOMY-61.9-20260915-001.json","mr020-kernel-bootstrap-20260915/m2-autonomy-closed-loop","518e7e536a62e16d"],
+      ["kernel_snapshot_LOCK-MR020-AUTONOMY-80.5-20260915-001.json","mr020-kernel-bootstrap-20260915/m2-autonomy-closed-loop","ca61796ebcfc851b"],
+      ["kernel_snapshot_LOCK-MR020-M2-20260915-001.json","mr020-kernel-bootstrap-20260915/m2-autonomy-closed-loop","ef722823be21785e"],
+      ["kernel_snapshot_LOCK-MR020-M3-20260915-001.json","mr020-kernel-bootstrap-20260915/m3-final-integration","711101fa2f02a779"],
+      ["kernel_snapshot_LOCK-NODE-UNIFY-20260915-001.json","node-unify-sop-20260915","43c21fc48c3224e2"],
+      ["kernel_snapshot_LOCK-P0-MEMORY-20260914-001.json","p0-memory-govern-20260914","02e814e222c0bf69"],
+      ["kernel_snapshot_PIPELINE-AUTO-001.json","pipeline-auto/pipeline","61daf8344230af7d"],
+      ["kernel_snapshot_LOCK-REPORT-BATCH-20260915-001.json","report-batch-20260915","50d71829b61841a0"],
+      ["kernel_snapshot_LOCK-REPORT-VERIFY-20260915-001.json","report-gateway-verify-20260915","178c97fd683fea88"],
+      ["kernel_snapshot_SYNC-RULES-20260912-001.json","rules-sync-20260912","a51d5159360bf2d5"],
+      ["kernel_snapshot_LOCK-SEMANTIC-V3-20260911-001.json","semantic-adapter-v3-lock","ee4a83ef07212457"],
+      ["kernel_snapshot_LOCK-SERVER-CONNECT-20260912-001.json","server-connect-20260912","546ed86d87740c45"],
+      ["kernel_snapshot_LOCK-TRUTH-DISTILL-20260913-001.json","truth-distill-20260913","e0c959b191d1b4ad"],
+      ["kernel_snapshot_LOCK-TRUTH-PACKAGE-20260915-001.json","truth-summary","6d63708dbd6175e6"],
+      ["kernel_snapshot_LOCK-NODE-UNIFY-VIS-20260915-001.json","zongyuan-asset-showcase","faa0f46fea886210"]
+    ]
+  };
+  var dirsEl = document.getElementById('dirs');
+  dirsEl.textContent = data.dirs.join('  ·  ');
+  var tb = document.getElementById('snaprows');
+  data.snaps.forEach(function(s){
+    var tr = document.createElement('tr');
+    tr.innerHTML = '<td>'+s[0]+'</td><td>'+s[1]+'</td><td class="ok" style="font-family:monospace">'+s[2]+'</td>';
+    tb.appendChild(tr);
+  });
+})();
+</script>
+</body>
+</html>

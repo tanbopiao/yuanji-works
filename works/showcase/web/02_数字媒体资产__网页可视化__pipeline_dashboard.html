@@ -1,0 +1,688 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>数字资产增值全自动流水线 · 架构与状态仪表盘</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ccircle cx='50' cy='50' r='46' fill='%230a0e1a' stroke='%23ffd700' stroke-width='4'/%3E%3Ctext x='50' y='68' font-size='48' text-anchor='middle' fill='%23ffd700' font-family='sans-serif'%3E%E2%84%A6%3C/text%3E%3C/svg%3E">
+<style>
+:root{
+  --bg:#0a0e1a; --bg2:#0d1117; --card:#111624; --card2:#161c2e;
+  --line:#1e2538; --line2:#2a3350;
+  --txt:#e6e9f2; --sub:#8b93ad; --dim:#565e7a;
+  --gold:#ffd700; --cyan:#00d4ff; --green:#34d399; --red:#f87171;
+  --orange:#fb923c; --violet:#a78bfa; --pink:#f472b6;
+  --grad-gold:linear-gradient(135deg,#ffd700 0%,#f5e6a3 100%);
+  --grad-cyan:linear-gradient(135deg,#00d4ff 0%,#38bdf8 100%);
+}
+*{margin:0;padding:0;box-sizing:border-box;}
+html{scroll-behavior:smooth;}
+body{background:var(--bg);color:var(--txt);font-family:-apple-system,'PingFang SC','Microsoft YaHei',sans-serif;line-height:1.6;overflow-x:hidden;min-height:100vh;}
+.mono{font-family:'JetBrains Mono','SF Mono',Consolas,monospace;}
+.wrap{max-width:1360px;margin:0 auto;padding:0 24px;}
+
+/* ===== Top Status Bar ===== */
+.topbar{position:sticky;top:0;z-index:100;background:rgba(10,14,26,.92);backdrop-filter:blur(14px);border-bottom:1px solid var(--line);}
+.topbar-in{display:flex;align-items:center;justify-content:space-between;height:60px;gap:16px;flex-wrap:wrap;}
+.brand{display:flex;align-items:center;gap:10px;font-weight:800;font-size:14px;color:var(--gold);white-space:nowrap;}
+.brand .logo{width:30px;height:30px;border-radius:50%;background:var(--grad-gold);display:flex;align-items:center;justify-content:center;font-weight:900;color:#0a0e1a;font-size:15px;}
+.top-meta{display:flex;align-items:center;gap:14px;flex-wrap:wrap;}
+.meta-chip{display:inline-flex;align-items:center;gap:6px;font-size:11px;color:var(--sub);padding:4px 10px;border:1px solid var(--line);border-radius:999px;background:var(--card);}
+.meta-chip .dot{width:6px;height:6px;border-radius:50%;}
+.dot.green{background:var(--green);box-shadow:0 0 8px var(--green);animation:breathe 2s infinite;}
+.dot.gold{background:var(--gold);box-shadow:0 0 8px var(--gold);}
+.dot.cyan{background:var(--cyan);box-shadow:0 0 8px var(--cyan);}
+.dot.red{background:var(--red);box-shadow:0 0 8px var(--red);animation:breathe 1s infinite;}
+.status-pill{display:inline-flex;align-items:center;gap:8px;padding:5px 14px;border-radius:999px;font-size:12px;font-weight:700;letter-spacing:1px;}
+.status-pill.running{background:rgba(52,211,153,.12);color:var(--green);border:1px solid rgba(52,211,153,.4);}
+.status-pill.idle{background:rgba(255,215,0,.1);color:var(--gold);border:1px solid rgba(255,215,0,.35);}
+.status-pill.fault{background:rgba(248,113,113,.12);color:var(--red);border:1px solid rgba(248,113,113,.4);}
+@keyframes breathe{0%,100%{opacity:1;transform:scale(1);}50%{opacity:.45;transform:scale(.8);}}
+
+/* ===== Section titles ===== */
+.section{padding:28px 0;}
+.sec-head{display:flex;align-items:baseline;justify-content:space-between;margin-bottom:16px;flex-wrap:wrap;gap:8px;}
+.sec-head h2{font-size:17px;font-weight:800;}
+.sec-head h2::before{content:"▸ ";color:var(--gold);}
+.sec-head .hint{font-size:11px;color:var(--dim);}
+
+/* ===== Pipeline Architecture ===== */
+.arch-panel{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:24px;position:relative;overflow:hidden;}
+.arch-panel::before{content:"";position:absolute;top:0;left:0;right:0;height:2px;background:linear-gradient(90deg,var(--gold),var(--cyan),var(--gold));opacity:.5;}
+.pipeline-track{display:flex;align-items:stretch;gap:0;overflow-x:auto;padding:10px 4px 20px;}
+.pnode{flex:1;min-width:150px;position:relative;display:flex;flex-direction:column;align-items:center;cursor:pointer;}
+.pnode-card{width:100%;background:var(--card2);border:1px solid var(--line2);border-radius:12px;padding:14px 12px;text-align:center;transition:all .3s;position:relative;}
+.pnode:hover .pnode-card{border-color:var(--gold);transform:translateY(-3px);}
+.pnode.active .pnode-card{border-color:var(--gold);box-shadow:0 0 24px rgba(255,215,0,.18);}
+.pnode .stage-num{position:absolute;top:-8px;left:10px;width:20px;height:20px;border-radius:50%;background:var(--grad-cyan);color:#0a0e1a;font-size:11px;font-weight:900;display:flex;align-items:center;justify-content:center;}
+.pnode .stage-name{font-size:13px;font-weight:800;margin-bottom:4px;}
+.pnode .stage-script{font-size:10px;color:var(--dim);font-family:monospace;margin-bottom:8px;}
+.pnode .stage-status{display:inline-flex;align-items:center;gap:5px;font-size:11px;font-weight:700;padding:3px 10px;border-radius:999px;}
+.st-ok{background:rgba(52,211,153,.14);color:var(--green);}
+.st-skip{background:rgba(139,147,173,.14);color:var(--sub);}
+.st-fail{background:rgba(248,113,113,.14);color:var(--red);}
+.st-pending{background:rgba(0,212,255,.12);color:var(--cyan);}
+.pnode .stage-count{font-size:22px;font-weight:900;margin-top:8px;font-family:monospace;color:var(--cyan);}
+.pnode .stage-count-lbl{font-size:10px;color:var(--dim);}
+/* arrow between nodes */
+.parrow{display:flex;align-items:center;justify-content:center;min-width:36px;color:var(--gold);font-size:20px;font-weight:900;position:relative;}
+.parrow .flow-dot{position:absolute;width:6px;height:6px;border-radius:50%;background:var(--cyan);box-shadow:0 0 8px var(--cyan);animation:flowRight 1.8s linear infinite;}
+@keyframes flowRight{0%{left:4px;opacity:0;}20%{opacity:1;}80%{opacity:1;}100%{left:calc(100% - 10px);opacity:0;}}
+
+/* scheduling layer */
+.sched-layer{margin-top:8px;padding-top:20px;border-top:1px dashed var(--line2);}
+.sched-label{font-size:11px;color:var(--gold);letter-spacing:2px;text-align:center;margin-bottom:12px;font-weight:700;}
+.sched-row{display:flex;align-items:center;justify-content:center;gap:24px;flex-wrap:wrap;}
+.sched-box{background:var(--card2);border:1px solid var(--line2);border-radius:10px;padding:10px 18px;text-align:center;min-width:140px;}
+.sched-box .sb-icon{font-size:16px;margin-bottom:2px;}
+.sched-box .sb-name{font-size:12px;font-weight:700;color:var(--txt);}
+.sched-box .sb-desc{font-size:10px;color:var(--dim);}
+.sched-arrow-down{color:var(--gold);font-size:18px;text-align:center;margin-top:6px;}
+
+/* node detail expand */
+.node-detail{display:none;margin-top:16px;background:var(--bg2);border:1px solid var(--line);border-radius:12px;padding:16px 20px;}
+.node-detail.open{display:block;animation:fadeIn .3s ease;}
+@keyframes fadeIn{from{opacity:0;transform:translateY(-6px);}to{opacity:1;transform:none;}}
+.node-detail h4{font-size:13px;color:var(--gold);margin-bottom:8px;}
+.nd-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;}
+.nd-item{font-size:12px;}
+.nd-item .k{color:var(--dim);font-size:10px;margin-bottom:2px;}
+.nd-item .v{color:var(--sub);font-family:monospace;word-break:break-all;}
+@media(max-width:700px){.nd-grid{grid-template-columns:1fr;}}
+
+/* ===== Stats Panel ===== */
+.stats-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px;margin-bottom:18px;}
+.stat-card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px 16px;position:relative;overflow:hidden;}
+.stat-card::before{content:"";position:absolute;top:0;left:0;right:0;height:2px;background:var(--grad-gold);opacity:.6;}
+.stat-card .sc-num{font-size:30px;font-weight:900;font-family:monospace;background:var(--grad-gold);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;}
+.stat-card .sc-lbl{font-size:12px;color:var(--sub);margin-top:4px;}
+.stat-card .sc-sub{font-size:10px;color:var(--dim);margin-top:2px;}
+
+.charts-grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:14px;}
+@media(max-width:980px){.charts-grid{grid-template-columns:1fr;}}
+.chart-box{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;}
+.chart-box .ct{font-size:13px;font-weight:700;margin-bottom:4px;}
+.chart-box .cd{font-size:11px;color:var(--dim);margin-bottom:10px;}
+.chart-canvas{width:100%;height:220px;}
+
+/* ===== Asset Cards ===== */
+.asset-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:14px;}
+.asset-card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;position:relative;overflow:hidden;transition:all .3s;}
+.asset-card:hover{border-color:var(--line2);transform:translateY(-2px);}
+.asset-card::before{content:"";position:absolute;top:0;left:0;right:0;height:3px;}
+.asset-card.pl-P0-consulting::before,.asset-card.pl-P0-dramaaas::before{background:linear-gradient(90deg,var(--red),var(--orange));}
+.asset-card.pl-P1-aios::before,.asset-card.pl-P1-viz::before{background:linear-gradient(90deg,var(--gold),var(--cyan));}
+.asset-card.pl-P2-gateway::before,.asset-card.pl-P2-academy::before{background:linear-gradient(90deg,var(--cyan),var(--violet));}
+.ac-head{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:8px;}
+.ac-id{font-size:11px;font-family:monospace;color:var(--cyan);font-weight:700;}
+.ac-pl{font-size:10px;padding:2px 8px;border-radius:999px;font-weight:700;}
+.ac-summary{font-size:12px;color:var(--sub);line-height:1.6;margin-bottom:10px;min-height:38px;}
+.ac-meta{display:flex;flex-wrap:wrap;gap:10px;font-size:11px;}
+.ac-meta .am{color:var(--dim);}
+.ac-meta .am b{color:var(--txt);font-family:monospace;}
+.ac-score-bar{height:4px;border-radius:2px;background:var(--line);margin-top:10px;overflow:hidden;}
+.ac-score-fill{height:100%;background:var(--grad-cyan);border-radius:2px;}
+.ac-price{font-size:14px;font-weight:800;color:var(--gold);font-family:monospace;margin-top:6px;}
+
+/* ===== Run log table ===== */
+.run-table{width:100%;border-collapse:collapse;font-size:12px;}
+.run-table th{text-align:left;padding:8px 10px;color:var(--gold);font-size:11px;border-bottom:1px solid var(--line2);font-weight:700;}
+.run-table td{padding:8px 10px;border-bottom:1px solid var(--line);color:var(--sub);font-family:monospace;}
+.run-table tr:hover td{background:rgba(255,255,255,.02);}
+.badge{display:inline-block;padding:2px 8px;border-radius:999px;font-size:10px;font-weight:700;}
+.b-success{background:rgba(52,211,153,.15);color:var(--green);}
+.b-partial{background:rgba(251,146,60,.15);color:var(--orange);}
+.b-failed{background:rgba(248,113,113,.15);color:var(--red);}
+.b-cron{background:rgba(0,212,255,.12);color:var(--cyan);}
+.b-manual{background:rgba(255,215,0,.12);color:var(--gold);}
+.b-submit{background:rgba(167,139,250,.12);color:var(--violet);}
+
+/* ===== Footer ===== */
+footer{padding:32px 0 48px;text-align:center;color:var(--dim);font-size:11px;line-height:2; border-top:1px solid var(--line);margin-top:20px;}
+footer .anchor{color:var(--gold);font-family:monospace;letter-spacing:2px;}
+
+/* ===== responsive ===== */
+@media(max-width:860px){
+  .pipeline-track{flex-direction:column;align-items:stretch;}
+  .parrow{min-width:auto;min-height:28px;transform:rotate(90deg);}
+  .charts-grid{grid-template-columns:1fr;}
+  .topbar-in{height:auto;padding:10px 0;}
+}
+</style>
+</head>
+<body>
+
+<!-- ===== Top Status Bar ===== -->
+<header class="topbar">
+  <div class="wrap topbar-in">
+    <div class="brand"><div class="logo">Ω</div><div>数字资产增值全自动流水线</div></div>
+    <div class="top-meta">
+      <span class="meta-chip"><span class="dot gold"></span><span class="anchor" style="color:var(--gold);font-family:monospace;">Ω₀⊂⊙∞⊂Ω</span></span>
+      <span class="meta-chip mono" style="color:var(--cyan);">DID-BR-000002</span>
+      <span class="meta-chip mono" id="clock">--:--:--</span>
+      <span class="status-pill running" id="sysStatus"><span class="dot green"></span>运行中</span>
+    </div>
+  </div>
+</header>
+
+<div class="wrap">
+
+<!-- ===== Pipeline Architecture ===== -->
+<section class="section">
+  <div class="sec-head">
+    <h2>流水线架构 · 六阶段数据流</h2>
+    <span class="hint">点击节点展开输入/输出详情</span>
+  </div>
+  <div class="arch-panel">
+    <div class="pipeline-track" id="pipelineTrack"></div>
+
+    <!-- scheduling layer -->
+    <div class="sched-layer">
+      <div class="sched-label">── 调度层 · 双通道触发 ──</div>
+      <div class="sched-row">
+        <div class="sched-box">
+          <div class="sb-icon" style="color:var(--cyan);">◷</div>
+          <div class="sb-name">cron 定时触发</div>
+          <div class="sb-desc">每 6 小时自动执行<br><span class="mono">config/cron.conf</span></div>
+        </div>
+        <div class="sched-box">
+          <div class="sb-icon" style="color:var(--violet);">⚡</div>
+          <div class="sb-name">submit 即时触发</div>
+          <div class="sb-desc">事件驱动即时入队<br><span class="mono">scripts/submit_and_run.sh</span></div>
+        </div>
+      </div>
+      <div class="sched-arrow-down">▼ 汇入检测触发层</div>
+    </div>
+
+    <!-- node detail expand -->
+    <div class="node-detail" id="nodeDetail"></div>
+  </div>
+</section>
+
+<!-- ===== Stats Panel ===== -->
+<section class="section">
+  <div class="sec-head">
+    <h2>统计面板</h2>
+    <span class="hint" id="dataSourceHint">数据来源：内置示例（等待流水线日志接入）</span>
+  </div>
+  <div class="stats-grid" id="statsGrid"></div>
+  <div class="charts-grid">
+    <div class="chart-box">
+      <div class="ct">产品线分布</div>
+      <div class="cd">各产品线资产数量占比</div>
+      <canvas id="chartPie" class="chart-canvas"></canvas>
+    </div>
+    <div class="chart-box">
+      <div class="ct">质量分分布</div>
+      <div class="cd">资产质量分(0-1)分桶统计</div>
+      <canvas id="chartQuality" class="chart-canvas"></canvas>
+    </div>
+    <div class="chart-box">
+      <div class="ct">建议定价区间分布</div>
+      <div class="cd">各产品线建议价中位数(对数刻度)</div>
+      <canvas id="chartPrice" class="chart-canvas"></canvas>
+    </div>
+  </div>
+</section>
+
+<!-- ===== Recent Runs ===== -->
+<section class="section">
+  <div class="sec-head">
+    <h2>最近运行记录</h2>
+    <span class="hint">run_id / 时间 / 触发 / 状态 / 处理数</span>
+  </div>
+  <div class="chart-box" style="overflow-x:auto;">
+    <table class="run-table">
+      <thead><tr><th style="width:22%;">run_id</th><th style="width:20%;">时间</th><th style="width:10%;">触发</th><th style="width:12%;">状态</th><th style="width:12%;">新增资产</th><th style="width:12%;">定价数</th><th style="width:12%;">流转数</th></tr></thead>
+      <tbody id="runTableBody"></tbody>
+    </table>
+  </div>
+</section>
+
+<!-- ===== Asset Cards Preview ===== -->
+<section class="section">
+  <div class="sec-head">
+    <h2>增值资产卡片预览</h2>
+    <span class="hint">最近处理 · 从 data/asset_cards.json 加载</span>
+  </div>
+  <div class="asset-grid" id="assetGrid"></div>
+</section>
+
+</div>
+
+<footer>
+  <div class="anchor">Ω₀⊂⊙∞⊂Ω</div> ｜ DID-BR-000002 ｜ ZONGYUAN-ROOT 数字资产增值全自动流水线 v1.0<br>
+  接口规范来源：<span class="mono">config/pipeline_spec.json</span> ｜ 生成时间：<span id="footTime"></span> ｜ 火斗云智 AIOS
+</footer>
+
+<script>
+/* ============================================================
+   内置示例数据（符合 pipeline_spec.json 的 run_log_schema /
+   asset_card_schema / pricing_result_schema）
+   当 logs/ 与 data/ 目录无真实文件时使用；fetch 成功后覆盖。
+   ============================================================ */
+var SAMPLE_RUNS = [
+  {
+    run_id:"RUN-20260915-140012", started_at:"2026-09-15T14:00:12+08:00", finished_at:"2026-09-15T14:03:48+08:00",
+    status:"success", trigger:"cron",
+    stages:{
+      detect:{status:"ok",new_count:8,message:"扫描记忆网关+飞书云盘+多维表格"},
+      extract:{status:"ok",cards_count:8,message:"提炼完成"},
+      visualize:{status:"ok",output_path:"output/asset_showcase.html",message:"生成展示页"},
+      productize:{status:"ok",products_count:8,message:"生成商品条目"},
+      price:{status:"ok",priced_count:8,message:"定价完成"},
+      circulate:{status:"ok",circulated_count:8,message:"写入飞书台账"}
+    },
+    asset_ids:["AST-20260915-0001","AST-20260915-0002","AST-20260915-0003","AST-20260915-0004","AST-20260915-0005","AST-20260915-0006","AST-20260915-0007","AST-20260915-0008"]
+  },
+  {
+    run_id:"RUN-20260915-080005", started_at:"2026-09-15T08:00:05+08:00", finished_at:"2026-09-15T08:02:31+08:00",
+    status:"success", trigger:"cron",
+    stages:{
+      detect:{status:"ok",new_count:3,message:"无增量跳过部分检查"},
+      extract:{status:"ok",cards_count:3,message:"提炼完成"},
+      visualize:{status:"skip",output_path:"",message:"无新卡片，跳过可视化"},
+      productize:{status:"ok",products_count:3,message:"生成商品条目"},
+      price:{status:"ok",priced_count:3,message:"定价完成"},
+      circulate:{status:"ok",circulated_count:3,message:"写入飞书台账"}
+    },
+    asset_ids:["AST-20260915-0009","AST-20260915-0010","AST-20260915-0011"]
+  },
+  {
+    run_id:"RUN-20260914-220000", started_at:"2026-09-14T22:00:00+08:00", finished_at:"2026-09-14T22:05:12+08:00",
+    status:"partial", trigger:"submit",
+    stages:{
+      detect:{status:"ok",new_count:12,message:"submit 触发批量入库"},
+      extract:{status:"ok",cards_count:12,message:"提炼完成"},
+      visualize:{status:"ok",output_path:"output/asset_showcase.html",message:"生成展示页"},
+      productize:{status:"ok",products_count:12,message:"生成商品条目"},
+      price:{status:"fail",priced_count:9,message:"3条资产质量分低于阈值，标记待人工"},
+      circulate:{status:"skip",circulated_count:0,message:"定价未完成，暂不流转"}
+    },
+    asset_ids:["AST-20260914-0001","AST-20260914-0002"]
+  },
+  {
+    run_id:"RUN-20260914-140018", started_at:"2026-09-14T14:00:18+08:00", finished_at:"2026-09-14T14:01:55+08:00",
+    status:"success", trigger:"cron",
+    stages:{
+      detect:{status:"ok",new_count:0,message:"无新资产"},
+      extract:{status:"skip",cards_count:0,message:"无新资产"},
+      visualize:{status:"skip",output_path:"",message:""},
+      productize:{status:"skip",products_count:0,message:""},
+      price:{status:"skip",priced_count:0,message:""},
+      circulate:{status:"skip",circulated_count:0,message:""}
+    },
+    asset_ids:[]
+  },
+  {
+    run_id:"RUN-20260914-103000", started_at:"2026-09-14T10:30:00+08:00", finished_at:"2026-09-14T10:30:00+08:00",
+    status:"failed", trigger:"manual",
+    stages:{
+      detect:{status:"fail",new_count:0,message:"记忆网关不可达，降级模式"},
+      extract:{status:"skip",cards_count:0,message:"上游失败"},
+      visualize:{status:"skip",output_path:"",message:""},
+      productize:{status:"skip",products_count:0,message:""},
+      price:{status:"skip",priced_count:0,message:""},
+      circulate:{status:"skip",circulated_count:0,message:""}
+    },
+    asset_ids:[]
+  }
+];
+
+var SAMPLE_ASSETS = [
+  {asset_id:"AST-20260915-0001", truth_type:"meta_law", category:"meta_rule", summary:"元极恒一协议v1.1核心公理：Ω₀⊂⊙∞⊂Ω 的自治内核一致性约束。", quality_score:0.96, scarcity:"high", source:"memory_gateway", product_line:"P0-consulting", suggested_price:4500, created_at:"2026-09-15T14:01:00+08:00"},
+  {asset_id:"AST-20260915-0002", truth_type:"creative", category:"creative", summary:"昆仑洞天B01批次九尾狐红裙战神关键帧母版，含Lo六层生产SOP。", quality_score:0.91, scarcity:"high", source:"feishu_drive", product_line:"P0-dramaaas", suggested_price:2999, created_at:"2026-09-15T14:01:12+08:00"},
+  {asset_id:"AST-20260915-0003", truth_type:"rule", category:"rule", summary:"六维审计脚本规则集：端口9120-9160健康度检查与自愈阈值。", quality_score:0.88, scarcity:"medium", source:"memory_gateway", product_line:"P0-consulting", suggested_price:3800, created_at:"2026-09-15T14:01:20+08:00"},
+  {asset_id:"AST-20260915-0004", truth_type:"config", category:"config", summary:"AIOS多租户Docker Compose部署栈配置，含网关路由与权限矩阵。", quality_score:0.85, scarcity:"medium", source:"local", product_line:"P1-aios", suggested_price:5800, created_at:"2026-09-15T14:01:30+08:00"},
+  {asset_id:"AST-20260915-0005", truth_type:"protocol", category:"protocol", summary:"全域锁档写入协议：飞书三端联动（知识库+多维表格+云盘）。", quality_score:0.93, scarcity:"high", source:"feishu_bitable", product_line:"P1-aios", suggested_price:7200, created_at:"2026-09-15T14:01:45+08:00"},
+  {asset_id:"AST-20260915-0006", truth_type:"data", category:"data", summary:"1800+项资产盘点数据集与依赖强度热力图，支撑可视化方案报价。", quality_score:0.82, scarcity:"low", source:"memory_gateway", product_line:"P2-gateway", suggested_price:0.25, created_at:"2026-09-15T14:02:00+08:00"},
+  {asset_id:"AST-20260915-0007", truth_type:"decision", category:"decision", summary:"商业化路线图决策记录：P0双引擎先行、AIOS第3-4月启动的依据。", quality_score:0.89, scarcity:"medium", source:"local", product_line:"P0-consulting", suggested_price:4200, created_at:"2026-09-15T14:02:18+08:00"},
+  {asset_id:"AST-20260915-0008", truth_type:"unknown", category:"case", summary:"AIOS认证培训L1课程大纲：元极恒一协议教材前15节录播脚本。", quality_score:0.78, scarcity:"low", source:"local", product_line:"P2-academy", suggested_price:1500, created_at:"2026-09-15T14:02:35+08:00"}
+];
+
+/* 6 stages 定义（来自 pipeline_spec.json） */
+var STAGES = [
+  {id:"detect", name:"检测触发", script:"01_detect.py", input:"memory_gateway + feishu_drive + feishu_bitable", output:"data/new_assets.json", desc:"扫描记忆网关、飞书云盘增量、多维表格台账，发现新增真值资产。"},
+  {id:"extract", name:"提炼", script:"02_extract.py", input:"data/new_assets.json", output:"data/asset_cards.json", desc:"对原始资产做真值哈希校验、分类、摘要生成、质量分与稀缺度评估。"},
+  {id:"visualize", name:"可视化", script:"03_visualize.py", input:"data/asset_cards.json", output:"output/asset_showcase.html", desc:"将资产卡片渲染为可交互的数字资产展示页。"},
+  {id:"productize", name:"商品化", script:"04_productize.py", input:"data/asset_cards.json", output:"data/product_entries.json", desc:"按 type_to_product_line 映射生成商品条目、卖点、目标客户。"},
+  {id:"price", name:"定价", script:"05_price.py", input:"data/product_entries.json", output:"data/pricing_results.json", desc:"基于类型权重×质量权重×稀缺度权重给出建议价与区间。"},
+  {id:"circulate", name:"商业化流转", script:"06_circulate.py", input:"data/pricing_results.json", output:"data/circulation_results.json", desc:"写入飞书台账、上传云盘增量目录、发起审批、发送通知。"}
+];
+
+var PL_NAMES = {
+  "P0-consulting":"自治内核咨询实施",
+  "P0-dramaaas":"昆仑洞天DRAMAaaS",
+  "P1-aios":"企业AIOS工程化基座",
+  "P1-viz":"数字资产可视化方案",
+  "P2-gateway":"记忆网关API",
+  "P2-academy":"认证培训"
+};
+
+/* ============================================================
+   渲染：时钟
+   ============================================================ */
+function tickClock(){
+  var d=new Date();
+  var p=function(n){return (n<10?"0":"")+n;};
+  var s=d.getFullYear()+"-"+p(d.getMonth()+1)+"-"+p(d.getDate())+" "+p(d.getHours())+":"+p(d.getMinutes())+":"+p(d.getSeconds());
+  var el=document.getElementById('clock'); if(el) el.textContent=s;
+  var ft=document.getElementById('footTime'); if(ft) ft.textContent=s;
+}
+tickClock(); setInterval(tickClock,1000);
+
+/* ============================================================
+   渲染：流水线架构图
+   ============================================================ */
+var stageStatusMap = {};   // id -> {status, count}
+function renderPipeline(runs){
+  // 汇总最近一次成功 run 的各阶段状态
+  var latest = runs[0] || null;
+  STAGES.forEach(function(s,i){
+    var st = latest && latest.stages[s.id] ? latest.stages[s.id] : {status:"pending", count:0, message:"待运行"};
+    var cnt = st.new_count != null ? st.new_count :
+              st.cards_count != null ? st.cards_count :
+              st.products_count != null ? st.products_count :
+              st.priced_count != null ? st.priced_count :
+              st.circulated_count != null ? st.circulated_count :
+              (s.id==="visualize" ? 1 : 0);
+    stageStatusMap[s.id] = {status:st.status, count:cnt, message:st.message||""};
+  });
+
+  var track=document.getElementById('pipelineTrack');
+  var html="";
+  STAGES.forEach(function(s,i){
+    var info=stageStatusMap[s.id];
+    var stClass = info.status==="ok"?"st-ok":info.status==="skip"?"st-skip":info.status==="fail"?"st-fail":"st-pending";
+    var stText = info.status==="ok"?"ok":info.status==="skip"?"skip":info.status==="fail"?"fail":"待运行";
+    if(i>0){
+      html+='<div class="parrow"><span style="position:relative;display:inline-block;width:24px;">→<span class="flow-dot"></span></span></div>';
+    }
+    html+='<div class="pnode" data-stage="'+s.id+'">'+
+      '<div class="pnode-card">'+
+        '<div class="stage-num">'+(i+1)+'</div>'+
+        '<div class="stage-name">'+s.name+'</div>'+
+        '<div class="stage-script mono">'+s.script+'</div>'+
+        '<span class="stage-status '+stClass+'"><span class="dot '+(info.status==="fail"?"red":info.status==="ok"?"green":"cyan")+'"></span>'+stText+'</span>'+
+        '<div class="stage-count">'+info.count+'</div>'+
+        '<div class="stage-count-lbl">处理数量</div>'+
+      '</div>'+
+    '</div>';
+  });
+  track.innerHTML=html;
+
+  // 点击展开详情
+  track.querySelectorAll('.pnode').forEach(function(el){
+    el.addEventListener('click',function(){
+      var id=this.getAttribute('data-stage');
+      var s=STAGES.filter(function(x){return x.id===id;})[0];
+      var info=stageStatusMap[id];
+      var d=document.getElementById('nodeDetail');
+      var wasOpen=d.classList.contains('open') && d.getAttribute('data-for')===id;
+      track.querySelectorAll('.pnode').forEach(function(n){n.classList.remove('active');});
+      if(wasOpen){d.classList.remove('open');d.removeAttribute('data-for');return;}
+      this.classList.add('active');
+      d.setAttribute('data-for',id);
+      d.innerHTML='<h4>'+(STAGES.indexOf(s)+1)+'. '+s.name+' ｜ '+s.script+'</h4>'+
+        '<p style="font-size:12px;color:var(--sub);margin-bottom:12px;">'+s.desc+'</p>'+
+        '<div class="nd-grid">'+
+          '<div class="nd-item"><div class="k">输入 INPUT</div><div class="v">'+s.input+'</div></div>'+
+          '<div class="nd-item"><div class="k">输出 OUTPUT</div><div class="v">'+s.output+'</div></div>'+
+          '<div class="nd-item"><div class="k">当前状态 STATUS</div><div class="v" style="color:var(--cyan);">'+info.status+' · 处理 '+info.count+' 条</div></div>'+
+          '<div class="nd-item"><div class="k">最近消息 MESSAGE</div><div class="v">'+(info.message||"—")+'</div></div>'+
+        '</div>';
+      d.classList.add('open');
+    });
+  });
+}
+
+/* ============================================================
+   渲染：统计卡片
+   ============================================================ */
+function renderStats(runs, assets){
+  var totalAssets = assets.length;
+  // 今日新增：created_at 为今天的
+  var todayStr=new Date().toISOString().slice(0,10);
+  var todayNew=assets.filter(function(a){return (a.created_at||"").slice(0,10)===todayStr;}).length;
+  // 产品线分布
+  var plDist={};
+  assets.forEach(function(a){plDist[a.product_line]=(plDist[a.product_line]||0)+1;});
+  var plKeys=Object.keys(plDist);
+  var avgQuality=assets.length?(assets.reduce(function(s,a){return s+a.quality_score;},0)/assets.length).toFixed(2):"0.00";
+  var successRuns=runs.filter(function(r){return r.status==="success";}).length;
+
+  var g=document.getElementById('statsGrid');
+  g.innerHTML=
+    statCard(totalAssets,"累计处理资产","asset_cards.json")+
+    statCard(todayNew,"今日新增","trigger: cron/submit")+
+    statCard(plKeys.length,"活跃产品线","/ 6 条线")+
+    statCard(avgQuality,"平均质量分","0.0 - 1.0")+
+    statCard(successRuns+"/"+runs.length,"成功运行","最近批次");
+}
+function statCard(num,lbl,sub){
+  return '<div class="stat-card"><div class="sc-num">'+num+'</div><div class="sc-lbl">'+lbl+'</div><div class="sc-sub mono">'+sub+'</div></div>';
+}
+
+/* ============================================================
+   Canvas 图表
+   ============================================================ */
+function drawPie(canvasId, data){
+  var c=document.getElementById(canvasId); if(!c)return;
+  var ctx=c.getContext('2d');
+  var W=c.width=c.clientWidth*2, H=c.height=c.clientHeight*2;
+  ctx.scale(2,2);
+  var w=c.clientWidth, h=c.clientHeight;
+  ctx.clearRect(0,0,w,h);
+  var colors=["#f87171","#fb923c","#ffd700","#00d4ff","#a78bfa","#f472b6"];
+  var total=Object.values(data).reduce(function(a,b){return a+b;},0)||1;
+  var cx=w*0.38, cy=h/2, r=Math.min(w*0.3, h*0.42);
+  var start=-Math.PI/2;
+  var keys=Object.keys(data);
+  keys.forEach(function(k,i){
+    var frac=data[k]/total;
+    var end=start+frac*Math.PI*2;
+    ctx.beginPath();ctx.moveTo(cx,cy);ctx.arc(cx,cy,r,start,end);ctx.closePath();
+    ctx.fillStyle=colors[i%colors.length];ctx.globalAlpha=0.85;ctx.fill();
+    start=end;
+  });
+  ctx.globalAlpha=1;
+  // legend
+  var lx=w*0.68, ly=h/2-keys.length*10;
+  keys.forEach(function(k,i){
+    ctx.fillStyle=colors[i%colors.length];
+    ctx.fillRect(lx,ly+i*20,10,10);
+    ctx.fillStyle="#8b93ad";ctx.font="10px sans-serif";ctx.textAlign="left";
+    var lbl=PL_NAMES[k]||k;
+    if(lbl.length>9)lbl=lbl.slice(0,9)+"…";
+    ctx.fillText(lbl+" "+data[k]+"条",lx+16,ly+i*20+9);
+  });
+}
+
+function drawQualityBar(canvasId, assets){
+  var c=document.getElementById(canvasId); if(!c)return;
+  var ctx=c.getContext('2d');
+  var W=c.width=c.clientWidth*2, H=c.height=c.clientHeight*2;
+  ctx.scale(2,2);
+  var w=c.clientWidth, h=c.clientHeight;
+  ctx.clearRect(0,0,w,h);
+  // 分桶: 0-.2,.2-.4,.4-.6,.6-.8,.8-1.0
+  var buckets=[0,0,0,0,0];
+  assets.forEach(function(a){var q=a.quality_score||0;var idx=Math.min(4,Math.floor(q*5));buckets[idx]++;});
+  var maxV=Math.max.apply(null,buckets.concat([1]));
+  var padL=30,padB=24,padT=10,padR=10;
+  var bw=(w-padL-padR)/5;
+  for(var i=0;i<5;i++){
+    var bh=(h-padT-padB)*(buckets[i]/maxV);
+    var x=padL+i*bw+bw*0.15, y=padT+((h-padT-padB)-bh);
+    var grad=ctx.createLinearGradient(0,y,0,y+bh);
+    grad.addColorStop(0,"#00d4ff");grad.addColorStop(1,"rgba(0,212,255,.2)");
+    ctx.fillStyle=grad;
+    ctx.beginPath();ctx.roundRect(x,y,bw*0.7,bh,3);ctx.fill();
+    ctx.fillStyle="#e6e9f2";ctx.font="10px monospace";ctx.textAlign="center";
+    ctx.fillText(buckets[i],x+bw*0.35,y-4);
+    ctx.fillStyle="#565e7a";
+    ctx.fillText((i*0.2).toFixed(1)+"-"+((i+1)*0.2).toFixed(1),x+bw*0.35,h-padB+12);
+  }
+}
+
+function drawPriceBar(canvasId, assets){
+  var c=document.getElementById(canvasId); if(!c)return;
+  var ctx=c.getContext('2d');
+  var W=c.width=c.clientWidth*2, H=c.height=c.clientHeight*2;
+  ctx.scale(2,2);
+  var w=c.clientWidth, h=c.clientHeight;
+  ctx.clearRect(0,0,w,h);
+  // 按产品线聚合建议价中位数
+  var byPL={};
+  assets.forEach(function(a){
+    if(!a.suggested_price)return;
+    if(!byPL[a.product_line])byPL[a.product_line]=[];
+    byPL[a.product_line].push(a.suggested_price);
+  });
+  var keys=Object.keys(byPL);
+  if(!keys.length){ctx.fillStyle="#565e7a";ctx.font="12px sans-serif";ctx.textAlign="center";ctx.fillText("暂无定价数据",w/2,h/2);return;}
+  var padL=30,padB=44,padT=10,padR=10;
+  var bw=(w-padL-padR)/keys.length;
+  // log scale
+  var vals=keys.map(function(k){var arr=byPL[k].sort();return arr[Math.floor(arr.length/2)];});
+  var maxV=Math.max.apply(null,vals);
+  keys.forEach(function(k,i){
+    var v=vals[i];
+    var hFrac=Math.log10(v+1)/Math.log10(maxV+1);
+    var bh=(h-padT-padB)*hFrac;
+    var x=padL+i*bw+bw*0.1, y=padT+((h-padT-padB)-bh);
+    var grad=ctx.createLinearGradient(0,y,0,y+bh);
+    grad.addColorStop(0,"#ffd700");grad.addColorStop(1,"rgba(255,215,0,.2)");
+    ctx.fillStyle=grad;
+    ctx.beginPath();ctx.roundRect(x,y,bw*0.8,bh,3);ctx.fill();
+    ctx.fillStyle="#e6e9f2";ctx.font="10px monospace";ctx.textAlign="center";
+    ctx.fillText("¥"+(v>=1000?(v/1000).toFixed(1)+"k":v),x+bw*0.4,y-4);
+    ctx.save();ctx.translate(x+bw*0.4,h-padB+14);ctx.rotate(-0.5);
+    ctx.fillStyle="#565e7a";ctx.font="9px sans-serif";ctx.textAlign="right";
+    var lbl=PL_NAMES[k]||k; if(lbl.length>6)lbl=lbl.slice(0,6)+"…";
+    ctx.fillText(lbl,0,0);ctx.restore();
+  });
+}
+
+/* ============================================================
+   渲染：运行记录表
+   ============================================================ */
+function renderRuns(runs){
+  var tb=document.getElementById('runTableBody');
+  var html="";
+  runs.forEach(function(r){
+    var stCls=r.status==="success"?"b-success":r.status==="partial"?"b-partial":"b-failed";
+    var trgCls=r.trigger==="cron"?"b-cron":r.trigger==="manual"?"b-manual":"b-submit";
+    var newC=r.stages.detect?r.stages.detect.new_count||0:0;
+    var priceC=r.stages.price?r.stages.price.priced_count||0:0;
+    var circC=r.stages.circulate?r.stages.circulate.circulated_count||0:0;
+    html+="<tr>"+
+      "<td>"+r.run_id+"</td>"+
+      "<td>"+(r.started_at||"").replace("T"," ").slice(0,19)+"</td>"+
+      "<td><span class='badge "+trgCls+"'>"+r.trigger+"</span></td>"+
+      "<td><span class='badge "+stCls+"'>"+r.status+"</span></td>"+
+      "<td>"+newC+"</td>"+
+      "<td>"+priceC+"</td>"+
+      "<td>"+circC+"</td>"+
+    "</tr>";
+  });
+  tb.innerHTML=html;
+}
+
+/* ============================================================
+   渲染：资产卡片
+   ============================================================ */
+function renderAssets(assets){
+  var g=document.getElementById('assetGrid');
+  var html="";
+  assets.forEach(function(a){
+    var plKey=a.product_line||"P2-academy";
+    var scorePct=Math.round((a.quality_score||0)*100);
+    var price=a.suggested_price!=null?("¥"+a.suggested_price+(a.suggested_price<10?" / GB·月":"")):"待定价";
+    html+='<div class="asset-card pl-'+plKey+'">'+
+      '<div class="ac-head"><span class="ac-id">'+a.asset_id+'</span>'+
+      '<span class="ac-pl" style="background:rgba(0,212,255,.12);color:var(--cyan);">'+PL_NAMES[plKey]+'</span></div>'+
+      '<div class="ac-summary">'+(a.summary||"—")+'</div>'+
+      '<div class="ac-meta">'+
+        '<span class="am">类型 <b>'+(a.truth_type||"unknown")+'</b></span>'+
+        '<span class="am">稀缺 <b>'+(a.scarcity||"-")+'</b></span>'+
+        '<span class="am">来源 <b>'+(a.source||"-")+'</b></span>'+
+      '</div>'+
+      '<div class="ac-score-bar"><div class="ac-score-fill" style="width:'+scorePct+'%;"></div></div>'+
+      '<div class="ac-price">建议价 '+price+'</div>'+
+    '</div>';
+  });
+  g.innerHTML=html||'<div style="color:var(--dim);font-size:13px;grid-column:1/-1;">暂无资产卡片</div>';
+}
+
+/* ============================================================
+   汇总产品线分布
+   ============================================================ */
+function plDistribution(assets){
+  var d={};
+  assets.forEach(function(a){d[a.product_line]=(d[a.product_line]||0)+1;});
+  return d;
+}
+
+/* ============================================================
+   主渲染入口
+   ============================================================ */
+function renderAll(runs, assets){
+  renderPipeline(runs);
+  renderStats(runs, assets);
+  renderRuns(runs);
+  renderAssets(assets);
+  drawPie("chartPie", plDistribution(assets));
+  drawQualityBar("chartQuality", assets);
+  drawPriceBar("chartPrice", assets);
+}
+
+/* ============================================================
+   数据加载：先尝试 fetch 真实文件，失败降级示例
+   ============================================================ */
+function loadRealData(){
+  var hint=document.getElementById('dataSourceHint');
+  var loaded={runs:SAMPLE_RUNS, assets:SAMPLE_ASSETS, real:false};
+
+  // 尝试加载资产卡 data/asset_cards.json（相对 output/ 的上级 data/）
+  var assetUrl="../data/asset_cards.json";
+  var runUrl="../logs/latest_run.json";
+
+  var attempts=0;
+  function tryNext(){
+    attempts++;
+    if(attempts>2){finish();return;}
+    var url=attempts===1?assetUrl:runUrl;
+    fetch(url,{cache:"no-cache"}).then(function(r){
+      if(!r.ok)throw new Error(r.status);
+      return r.json();
+    }).then(function(data){
+      loaded.real=true;
+      if(attempts===1){
+        // asset_cards.json 可能是数组或 {cards:[...]}
+        loaded.assets=Array.isArray(data)?data:(data.cards||data.assets||SAMPLE_ASSETS);
+      }else{
+        loaded.runs=Array.isArray(data)?data:[data];
+      }
+      tryNext();
+    }).catch(function(){tryNext();});
+  }
+  function finish(){
+    if(loaded.real && hint){hint.textContent="数据来源：真实运行日志与资产卡片";hint.style.color="var(--green)";}
+    renderAll(loaded.runs, loaded.assets);
+  }
+  tryNext();
+}
+
+window.addEventListener('resize',function(){
+  // 重绘 canvas
+  drawPie("chartPie", plDistribution(window.__LAST_ASSETS||SAMPLE_ASSETS));
+  drawQualityBar("chartQuality", window.__LAST_ASSETS||SAMPLE_ASSETS);
+  drawPriceBar("chartPrice", window.__LAST_ASSETS||SAMPLE_ASSETS);
+});
+
+// 启动
+loadRealData();
+</script>
+</body>
+</html>
