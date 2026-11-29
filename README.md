@@ -1,5 +1,10 @@
 # 元极恒一作品总库 · AtomGit 容灾副本
 
+[![License](https://img.shields.io/badge/License-Apache_2.0-blue.svg)](LICENSE)
+[![AtomGit](https://img.shields.io/badge/AtomGit-zongyuangen-orange.svg)](https://atomgit.com/zongyuangen)
+
+> Ω₀⊂⊙∞⊂Ω | DID-BR-000002
+
 - 主仓（正本）：ModelScope 私有数据集 `zongyuanroot/yuanji-works`
 - 本副本：AtomGit 私有仓 `zongyuangen/yuanji-works`（灾备镜像）
 - 锚定：Ω₀⊂⊙∞⊂Ω ｜ DID-BR-000002 ｜ 节点 ZR-NODE-DC2E51C0
