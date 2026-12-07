@@ -28,3 +28,15 @@ sha256sum -c sha256SUMS.txt
 - 排除项：原料打包分卷、素材台账/元数据/任务单、恢复清单、工程脚本、版本标记、测试片段，不进副本。
 - 本副本为只读灾备，增量随主仓归集批次同步。
 
+<!-- PORTAL:START (auto portal links, do not remove) -->
+
+---
+
+<p align="center">
+  🌐 <a href="https://www.huodouai.com">火斗云智 AIOS · 官网</a> ｜
+  🧩 <a href="https://www.modelscope.cn/profile/zongyuanroot">魔搭 · ModelScope</a> ｜
+  🧭 <a href="https://github.com/tanbopiao#从这里开始--start-here">更多作品 · 门面导航</a>
+</p>
+
+<p align="center"><sub>Portal links auto-appended · 只增不覆盖 · Powered by YUANSHU</sub></p>
+<!-- PORTAL:END -->
