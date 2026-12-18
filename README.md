@@ -8,7 +8,7 @@
 > 保存网络锚点：[github.com/tanbopiao](https://github.com/tanbopiao)（网络枢纽）· [huodouai.com](https://huodouai.com)（维护者站点）· 对齐收编网络装修标准
 - 主仓（正本）：ModelScope 私有数据集 `zongyuanroot/yuanji-works`
 - 本副本：AtomGit 私有仓 `zongyuangen/yuanji-works`（灾备镜像）
-- 锚定：Ω₀⊂⊙∞⊂Ω ｜ DID-BR-000002 ｜ 节点 ZR-NODE-DC2E51C0
+- 锚定：Ω₀⊂⊙∞⊂Ω ｜ DID-BR-000002 ｜ 节点 元极恒一节点锚点
 
 ## 副本口径
 
